@@ -28,6 +28,54 @@ official, unchanged ACL style used by EMNLP, approved for this report and pinned
 at `d5adc823ff0f80f98c80405ca0ab66c68e684409`. Check any additional course-specific
 disclosure requirements before submission.
 
+## Oracle routing under a compute budget
+
+![Budget curves for oracle preselection, random preselection and frozen adaptive IC](deliverables/figures/oracle_routing.svg)
+
+This exploratory diagnostic uses the same 128 TriviaQA development-assessment
+questions for all three curves. The horizontal axis is a cap on mean warm
+component time per question. The original 512-question test and the fresh
+reservation are outside this comparison.
+
+- **Oracle preselection** knows both correctness labels and both measured QA
+  times for every question. Starting with the small model on every question,
+  switching a rescued question adds exactly one correct answer. In this audit
+  all strong-minus-small time increments are positive, so switches that leave
+  correctness unchanged or make it worse cannot improve the optimum. For any
+  given number of rescues, taking the cheapest rescues minimizes cost. Sorting
+  by incremental time therefore gives the exact deterministic frontier.
+  Between adjacent knots, randomizing the next rescue gives the optimum under
+  an expected budget. The oracle is free and label-aware.
+- **Random preselection** chooses the strong model with a question-independent
+  probability. The probability is set from the budget and the two mean model
+  times. The curve levels off at strong-only once that model is affordable on
+  every question.
+- **Frozen adaptive IC** shows the measured operating points and the best
+  affordable single archived adaptive rule at each cap. The steps are a
+  descriptive envelope of the frozen points. The rule still pays for small QA,
+  probe scoring, any IC acquired and any strong QA used.
+
+At **0.587090 warm seconds per question**, the expected-budget oracle reaches
+**59.21%** exact match, random preselection **40.49%** and the frozen adaptive
+rule at lambda=0.4 **40.63%**. The oracle-random gap is **18.71 percentage
+points**. The deterministic oracle reaches **58.59%** at the same hard cap.
+An oracle that must execute small QA first reaches **54.06%** under the
+expected cap, before adding any probe or IC cost. The preselection gap
+quantifies headroom under ideal information and earlier model choice. It
+does not estimate the gain obtainable by a learned router.
+
+Reproduce the SVG from the saved aggregate results:
+
+```bash
+python scripts/plot_oracle_routing.py --out outputs/oracle_routing.svg
+```
+
+With the original development cache, pass `--development-cache PATH` to rebuild
+both oracle frontiers from per-question records and check them against the
+archived costs and scores. See the
+[reproducibility guide](deliverables/REPRODUCIBILITY.md#private-files-needed-for-full-per-query-replay)
+for the cache location.
+
 ## Course submission and offline reproduction
 
 Submit `deliverables/COMP4901B_report.pdf` and `deliverables/COMP4901B_code.zip`.
