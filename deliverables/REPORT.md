@@ -560,8 +560,9 @@ supply QA KV, and caches cannot transfer between the two models. The current IC
 forward uses `use_cache=False`; storing scalar scores supplies no reusable KV.
 A reliable prefill comparison would need paired ordinary/split QA timings,
 feature transfer and CPU probe timing, and retained-KV continuation with and
-without IC interposition. These measurements were not performed; no GPU timing
-job or final-test run followed the unpromising development evidence.
+without IC interposition. The original audit uses hypothetical component splits.
+Noah's later run supplies separate cheap-probe component measurements, described
+below. Selective IC interposition and live deployment remain unmeasured.
 
 ![Pre-generation architecture audit](figures/pregeneration_audit.png)
 
@@ -576,6 +577,49 @@ could reach 78/128 = **60.94%**, versus strong-only 57.03%. At that accuracy its
 minimum replayed cost is .6123 s/query for preselection and .7039 s for answer-
 first operation. This is an unattainable diagnostic upper bound with perfect,
 free labels. It reveals targeting headroom rather than a demonstrated router.
+
+**Budget-constrained oracle.** Noah Breidung compares policies on the same
+128-question assessment using the original cached service times. At the
+frozen adaptive `λ=.4` cost of 0.587090 s/query, adaptive IC scores 40.63%,
+random model preselection 40.49%, and free oracle preselection 59.21% EM.
+Every strong-minus-small cost increment is positive and each rescue adds one
+correct answer. Sorting rescues by incremental cost therefore gives the exact
+deterministic frontier (58.59% at this hard cap). Randomizing the next rescue
+gives the expected-budget upper bound. An answer-first oracle reaches 54.06%
+at that expected cap before paying for confidence. The 18.71-point gap over
+random preselection quantifies headroom with unavailable labels and timings.
+[Figure and original contribution](figures/oracle_routing.svg)
+
+### 7.4 Separate measured prefill timing follow-up
+
+Noah Breidung's Kaggle export uses the same 128 calibration and 128 assessment
+questions and the same archived confidence scores and paired correctness
+labels. It reports fresh, synchronized warm batch-one timing components on
+GPU 0 of a T4 ×2 session, with both Qwen models in 4-bit NF4. On assessment,
+mean prefill, continuation and CPU probe time are 107.80, 227.72 and 0.635 ms.
+This run has its own cost distribution. In particular its mean strong QA is
+1.9563 s, compared with 1.6322 s in the earlier architectural replay.
+
+For escalation probability $a$, the prefill replay charges
+$F+P+(1-a)D+aT$. The answer-first replay uses the exported
+`answer_first_small_seconds` column plus $aT$. Holding choices fixed at the
+calibration-selected prefill mixture, both paths give 38.54% expected EM by
+construction. Replayed cost drops from 564.13 to 547.84 ms/query, saving
+16.29 ms (2.89%, paired pointwise 95% interval 7.74–26.17 ms). If the
+answer-first column excludes probe time, adding the exported probe time raises
+the mean saving to 16.93 ms. The CSV cannot establish which accounting is
+correct. It also cannot establish that the split decoder reproduced the archived
+answers.
+
+The two thresholds reach at most 584.52 ms/query on assessment, below the
+587.09 ms target. Random preselection reaches 39.38% EM at the prefill policy's
+realized 547.84 ms cost, giving a router difference of −0.84 pp
+(paired pointwise 95% interval [−4.16, +2.30]). Both headline intervals reproduce
+from the CSV using seed 4907 and 10,000 paired draws. The timing export isolates
+cheap-probe routing with reported KV reuse. The notebook, environment manifest
+and continuation checks are needed to verify collection independently. IC calls
+and their interaction with a live QA cache remain unmeasured.
+[Timing export](https://github.com/KringeKrimson/adaptive-confidence-acquisition/pull/2)
 
 ## 8. Discussion: confidence, benefit and information cost
 
@@ -664,7 +708,8 @@ A stronger post-test baseline exposes the cost of executing an unnecessary first
 model; direct-benefit prediction fails its bounded development gate. Moving one
 IC-only rule before generation materially reduces its replayed cost, but does not
 establish robust superiority to random preselection or simpler confidence.
-Selective-prefill value remains unidentified without additional timing evidence.
+The newer component timings put a scale on the savings from routing after
+prefill. They leave the value of selective IC with a retained QA cache unresolved.
 
 The defensible lesson is that a router must predict **useful incremental quality**
 and pay for the information that enables that prediction. The completed evidence

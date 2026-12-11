@@ -33,6 +33,14 @@ bootstrap resampling, method selection or GPU calls. Inspect `tables.md` and
 `provenance.json` in that output. This verifies the reported summaries, not an
 independent reconstruction of paired uncertainty from per-query data.
 
+Noah Breidung's budget-constrained development comparison can be redrawn with
+`python scripts/plot_oracle_routing.py --out outputs/oracle_routing.svg`.
+The separate cheap-probe prefill timing export is in repository PR #2.
+Given its externally obtained CSV and JSON, run
+`python scripts/verify_prefill_timing.py PATH_TO_EXPORT` to reproduce the primary
+comparisons without GPU inference. Collection verification needs the notebook
+and timing manifest. Raw per-query timing records are excluded from this ZIP.
+
 ## Build the PDF
 
 Install a TeX distribution with pdflatex, BibTeX and standard packages, then run:
@@ -121,7 +129,8 @@ def build(destination):
     result_names=['qwen15_confirmatory','qwen15_exploratory_mixture','benefit_development',
                   'benefit_diagnostics','pregeneration_audit','pregeneration_diagnostics',
                   'confirmatory_protocol','benefit_protocol','pregeneration_protocol',
-                  'qwen15_confirmatory_provenance','benefit_provenance','pregeneration_provenance']
+                  'qwen15_confirmatory_provenance','benefit_provenance','pregeneration_provenance',
+                  'qwen15_development']
     omissions={}
     for name in result_names:
         path=f'results/{name}.json';data=(REPO/path).read_bytes();d=json.loads(data)
@@ -131,6 +140,13 @@ def build(destination):
             d['submission_omitted_fields']=omitted
             omissions[path]=omitted
             data=(json.dumps(d,indent=2)+'\n').encode()
+        if name=='qwen15_development':
+            # The oracle figure needs aggregate endpoints and frozen operating points.
+            fields = ('n_assessment', 'methods_hash', 'test_predictions_read', 'results')
+            omissions[path] = sorted(d.keys() - set(fields))
+            d = {key: d[key] for key in fields}
+            d['submission_omitted_fields'] = omissions[path]
+            data = (json.dumps(d, indent=2)+'\n').encode()
         files[path]=data;origins[path]=hashlib.sha256((REPO/path).read_bytes()).hexdigest()
     original=json.loads((REPO/'results/qwen15_methods.json').read_text())
     config={k:original[k] for k in ['schema','scope','probe_hash','inference_manifest','selected',

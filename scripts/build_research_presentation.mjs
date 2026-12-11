@@ -20,6 +20,7 @@ const sourceSha256=crypto.createHash('sha256').update(await fs.readFile(sourceCo
 const p=await PresentationFile.importPptx(await FileBlob.load(sourceCopy));
 if(p.slides.items.length!==12)throw Error('Requires the existing12-slide research deck');
 const font=resolvePresentationFont({fontFamily:'Helvetica Neue'});
+const pointSize=px=>Math.round(px*1.5)/2+'pt';
 const ink='#142a3a',blue='#176b91',rust='#b95732',grey='#51636f';
 const read=async name=>JSON.parse(await fs.readFile(path.join(repo,'results',name+'.json')));
 const benefit=await read('benefit_development'),diag=await read('benefit_diagnostics');
@@ -29,7 +30,7 @@ await fs.writeFile(path.join(build,'source-inspect.ndjson'),inspect.ndjson);
 const records=inspect.ndjson.split('\n').filter(Boolean).map(line=>JSON.parse(line));
 function text(slide,value,left,top,width,height,size=27,color=ink,bold=false){
  const s=slide.shapes.add({geometry:'textbox',position:{left,top,width,height},fill:'none',line:{fill:'none',width:0}});
- s.text=value;s.text.insets=0;s.text.style={fontSize:size,typeface:font,color,bold};return s;
+ s.text=value;s.text.insets=0;s.text.style={fontSize:pointSize(size),typeface:font,color,bold};return s;
 }
 function replaceAt(index,predicate,value){
  const r=records.find(r=>r.slideIndex===index&&r.kind==='textbox'&&predicate(r));
@@ -46,14 +47,14 @@ function fresh(index,title,note){
 }
 function table(slide,values,top,widths){
  const t=slide.tables.add({rows:values.length,columns:values[0].length,left:72,top,width:1136,height:values.length*66,columnWidths:widths,values});
- t.cells.block({row:0,column:0,rowCount:values.length,columnCount:values[0].length}).assign({textStyle:{fontSize:25,typeface:font,color:ink},margins:{left:12,right:12,top:12,bottom:10}});
- t.cells.block({row:0,column:0,rowCount:1,columnCount:values[0].length}).assign({fill:'#e9f1f5',textStyle:{fontSize:25,typeface:font,color:ink,bold:true}});
+ t.cells.block({row:0,column:0,rowCount:values.length,columnCount:values[0].length}).assign({textStyle:{fontSize:pointSize(25),typeface:font,color:ink},margins:{left:12,right:12,top:12,bottom:10}});
+ t.cells.block({row:0,column:0,rowCount:1,columnCount:values[0].length}).assign({fill:'#e9f1f5',textStyle:{fontSize:pointSize(25),typeface:font,color:ink,bold:true}});
  t.borders.assign({fill:'#d4dfe5',width:1,style:'solid'});return t;
 }
 // Keep the original diagram, data split/settings table, cost table and two native charts.
 replaceAt(0,r=>r.position.top===42,'Adaptive confidence acquisition\nfor cost-aware LLM routing');
 replaceAt(0,r=>r.position.top===400,'A negative confirmatory result\nwith benefit-aware and architectural follow-ups');
-replaceAt(0,r=>r.position.top===620,'COMP4901B · 9 November 2026 · Authors: [complete author list]');
+replaceAt(0,r=>r.position.top===620,'COMP4901B · Sushobhan Rai and Noah Breidung');
 p.slides.items[0].speakerNotes.text='Consolidated completed research, including the development-only audit at ffe94cf. The original512-question test is confirmatory only for its frozen primary comparison. Independent model preselection is post-test exploratory. Benefit-aware and pre-generation studies reuse development assessment. No reserved-test evaluation ran. Full paper: deliverables/REPORT.md.';
 replaceAt(1,r=>r.position.top===42,'Original answer-first adaptive IC');
 p.slides.items[1].speakerNotes.text+=' The IC score itself is question-only and can precede generation. This diagram describes the original answer-first implementation, not an intrinsic IC requirement. Ordinary QA prefill is required for the cheap probe. Released code: https://github.com/tigerchen52/query_level_uncertainty/blob/5c15b32a6f9f36688098d0a749cb68bad11e9f23/ql_uncertainty/internal_confidence.py';
@@ -88,7 +89,7 @@ text(s,'16.8% lower replayed cost, with identical answers\nGain vs random: +2.91
 foot(s,'DEVELOPMENT ONLY. Retrospectively highlighted cut, not a selected operating point.\nThe saving applies to this IC-only rule, not measured deployment-wide performance.');
 
 s=fresh(9,'Pre-generation curves: development only',
- 'All thin curves are unselected cuts from the pre-analysis .05 confidence grid, using identical measured full IC forward cost. They are descriptive assessment curves, not fitted or test-selected operating points. The selected IC families are direct small/strong endpoints and acquire IC0%. Their cost-matched mixtures equal random preselection algebraically, which does not establish signal equivalence. Assessment small-correctnessAUROC weighted.6966,top.6832,unweighted.7455. The positive weighted .5 assessment result conflicts with calibration. Prefill/selective-IC costs are hypothetical because total QA timing was not split. Across four F=rho*S sensitivity scenarios the largest selected-policy gain is1.33pp, includingzeroF. QA KV must retain the same prefix/model/cache/logits. A separate IC prompt cannot supply QA KV. No additional measurement or confirmation was launched. Source figure: deliverables/figures/pregeneration_audit.png; exact data: results/pregeneration_diagnostics.json.');
+ 'All thin curves are unselected cuts from the pre-analysis .05 confidence grid, using identical measured full IC forward cost. They are descriptive assessment curves, not fitted or test-selected operating points. The selected IC families are direct small/strong endpoints and acquire IC0%. Their cost-matched mixtures equal random preselection algebraically, which does not establish signal equivalence. Assessment small-correctnessAUROC weighted.6966,top.6832,unweighted.7455. The positive weighted .5 assessment result conflicts with calibration. These archived prefill/selective-IC costs are hypothetical. The later timing export covers cheap-probe routing only. Across four F=rho*S sensitivity scenarios the largest selected-policy gain is1.33pp, includingzeroF. QA KV must retain the same prefix/model/cache/logits. A separate IC prompt cannot supply QA KV. The original audit was offline. Source figure: deliverables/figures/pregeneration_audit.png; exact data: results/pregeneration_diagnostics.json.');
 const chartNumber=v=>Number(v.toPrecision(12));
 const c=audit.components.assessment,curve=auditDiag.grid.assessment;
 const sr=c.strong_seconds,ss=c.small_seconds,as=audit.oracle_preselection.accuracy[0],at=audit.families['ic-first-weighted'].points[0].assessment.accuracy;
@@ -101,16 +102,17 @@ const ch=s.charts.add('scatter',{position:{left:72,top:145,width:1136,height:430
  legend:{position:'bottom',textStyle:{fontSize:22}},xAxis:{min:.2,max:2.0,title:{text:'Warm component seconds / query',textStyle:{fontSize:23}},textStyle:{fontSize:22},numberFormatCode:'0.0'},
  yAxis:{min:.3,max:.65,title:{text:'Assessment exact match',textStyle:{fontSize:23}},textStyle:{fontSize:22},numberFormatCode:'0%',majorGridlines:{fill:'#e0e7eb',width:1}}});
 applyPresentationChartFont(ch,{fontFamily:font});
-foot(s,'Assessment n=128. Curves are unselected cuts; diamonds are calibration-selected endpoints.\nSelective-prefill costs remain hypothetical. IC superiority is not established.');
+foot(s,'Assessment n=128. Curves are unselected cuts; diamonds are calibration-selected endpoints.\nPrefill sensitivity here uses assumed costs. The later timing study covers cheap routing.');
 
-s=fresh(10,'Synthesis and scientific limits',
- 'Assessment complementarity:42bothcorrect,50bothwrong,31rescues,5harms. Free label oracle78/128=60.9375%, strong73/128=57.03125%. Oracleminimumcost.6123preselection/.7039answerfirst with free perfect labels, unattainable. Original confidence AUROCs do not predict signed routing benefit. Originaltest512quantizedonepair/dataset, transferredIC,coarsegrid. Laterassessment128reused,illustrativecutposthoc andpointwise intervals. Additivewarmreplayisnotdeploymentlatency. Answer-first overhead does not invalidate the original adaptive-versus-cheap comparison because both pay small QA. Further confirmation is not justified by the completed development evidence.');
-text(s,'Assessment oracle ceiling 60.94% versus strong-only 57.03%\n31 rescues and five harms show complementarity, not an attainable router.',72,150,1136,100,29);
-text(s,'Supported by this study',72,300,510,50,31,blue,true);
-text(s,'Adaptive IC misses its frozen target\n\nPrediction quality differs from routing benefit\n\nEarlier decisions can avoid answer cost',72,375,520,210,28);
-text(s,'Limits on the claims',700,300,510,50,31,rust,true);
-text(s,'One dataset and quantized model pair\n512-question original test\nReused development assessment\nPost-test exploratory comparisons\nWarm replay and unmeasured KV costs',700,375,510,210,28);
-foot(s,'The oracle uses unavailable labels. IC-first superiority is not established.\nNo further confirmation is warranted by these data. The reserved test remains unused.');
+s=fresh(10,'Oracle headroom and prefill timing',
+ 'Noah Breidung developed the budget comparison and conducted the separate timing investigation. Oracle: archived n=128 assessment costs and outcomes. Every switch to strong has positive incremental cost and each rescue adds one correct answer. At 0.587090 warm s/query, expected preselection oracle 59.206%, deterministic oracle 58.594%, answer-first oracle 54.061% before probe or IC, frozen adaptive 40.625%, random 40.494%. The oracle requires both observed labels and costs. Source PR #1: https://github.com/KringeKrimson/adaptive-confidence-acquisition/pull/1. Timing: new T4 component costs on the same development questions, with archived predictions and routing scores. Probability mixtures use calibration-selected thresholds and weights. Same-choice replay: 564.13 to 547.84 ms, saving 16.29 ms (pointwise paired 95% 7.74 to 26.17). Prefill EM 38.54% versus matched random 39.38% (−0.84 pp, interval −4.16 to 2.30). Assessment thresholds stop at 584.52 ms, below the 587.09 ms target. The CSV verifies replay. To verify the collection boundary and continuation parity we need the notebook. If the answer-first column excludes probe scoring, charging it yields a 16.93 ms saving. Source PR #2: https://github.com/KringeKrimson/adaptive-confidence-acquisition/pull/2.');
+text(s,'Development assessment, 128 questions per comparison',72,129,1136,42,27);
+text(s,'Oracle on archived timings',72,205,520,45,31,blue,true);
+text(s,'At the 0.587 s/query cap\n\n59.21% EM   Expected-budget oracle\n58.59% EM   Hard-cap oracle\n40.63% EM   Frozen adaptive IC\n40.49% EM   Random preselection\n\nThe oracle uses both labels and costs.',72,265,530,265,26);
+text(s,'Cheap-probe timing replay',655,205,550,45,31,rust,true);
+text(s,'Separate Kaggle run\n\n564.13 to 547.84 ms, same choices\n16.29 ms saved [7.74, 26.17]\n\n38.54% EM vs 39.38% matched random\n−0.84 pp [−4.16, +2.30]\n\nPaired pointwise 95% intervals.',655,265,550,300,26);
+text(s,'[Timing notebook needed to verify probe inclusion and decoder parity.]',72,588,1136,28,18,'#C00000');
+foot(s,'Source: Noah Breidung, PRs #1 and #2. The newer split-timing replay covers cheap routing.\nSelective IC with a retained QA cache remains unmeasured.');
 
 s=fresh(11,'Related work and reproducibility',
  'Verified primary references in deliverables/REPORT.md. Chen etal Query-LevelUncertainty ICLR2026 https://arxiv.org/html/2506.09669v4; LingjiaoChen,Zaharia,Zou FrugalGPT2023 https://arxiv.org/abs/2305.05176; Ong etal RouteLLM ICLR2025 https://arxiv.org/html/2406.18665v4; Dekoninck,Baader,Vechev UnifiedRouting/Cascading revised2026 https://arxiv.org/html/2410.10347v4; Huetal RouterBench2024 https://arxiv.org/html/2403.12031v2; Lietal LLMRouterBench2026 https://arxiv.org/abs/2601.07206v1. Dataset Joshi etal TriviaQA ACL2017 https://aclanthology.org/P17-1147/. RouterBench ZeroRouter already uses probabilistic model mixtures. No novelty claim for that baseline, learned routing, benefit prediction or quality-minus-cost optimization. Reproducibility guide identifies immutable protocols, numericalJSON and private cached outputs.');
@@ -123,11 +125,11 @@ for(const [i,sl] of p.slides.items.entries()){
  await fs.writeFile(path.join(build,'previews',`slide-${String(i+1).padStart(2,'0')}.png`),new Uint8Array(await blob.arrayBuffer()));
 }
 const candidate=path.join(build,'candidate.pptx');await(await PresentationFile.exportPptx(p)).save(candidate);
-// The importer drops embedded chart workbooks. Restore the actual source chart
-// parts and workbook bytes for unchanged slides6/7, rather than inventing lineage.
+// The importer drops embedded chart workbooks. Restore the source charts and
+// their workbook cells. Declare a font for legacy workbooks without styles.
 const preserved=path.join(build,'source-preserved-candidate.pptx');
 const repair=spawnSync(process.env.RUNTIME_PYTHON,['-c',String.raw`
-import json,posixpath,sys,hashlib
+import io,json,posixpath,sys,hashlib
 from zipfile import ZipFile,ZIP_DEFLATED
 import xml.etree.ElementTree as E
 source,candidate,output=sys.argv[1:]
@@ -135,6 +137,7 @@ C='http://schemas.openxmlformats.org/drawingml/2006/chart'
 R='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 REL='http://schemas.openxmlformats.org/package/2006/relationships'
 CT='http://schemas.openxmlformats.org/package/2006/content-types'
+X='http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 def relpart(part):return posixpath.join(posixpath.dirname(part),'_rels',posixpath.basename(part)+'.rels')
 def chart(z,n):
     slide=f'ppt/slides/slide{n}.xml'
@@ -143,6 +146,33 @@ def chart(z,n):
     rels=E.fromstring(z.read(relpart(slide)))
     target=next(r.get('Target') for r in rels if r.get('Id')==rid)
     return posixpath.normpath(posixpath.join(posixpath.dirname(slide),target)).lstrip('/')
+def workbook_font(blob):
+    with ZipFile(io.BytesIO(blob)) as book:
+        parts={n:book.read(n) for n in book.namelist()}
+    if 'xl/styles.xml' in parts:
+        return blob
+    parts['xl/styles.xml']=f'''<styleSheet xmlns="{X}">
+      <fonts count="1"><font><sz val="11"/><name val="Helvetica Neue"/></font></fonts>
+      <fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>
+      <borders count="1"><border/></borders>
+      <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+      <cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs>
+      <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+    </styleSheet>'''.encode()
+    rel_path='xl/_rels/workbook.xml.rels'
+    rels=E.fromstring(parts[rel_path])
+    E.SubElement(rels,'{'+REL+'}Relationship',Id='rIdWorkbookStyles',Type=R+'/styles',Target='styles.xml')
+    E.register_namespace('',REL)
+    parts[rel_path]=E.tostring(rels,encoding='utf-8',xml_declaration=True)
+    types=E.fromstring(parts['[Content_Types].xml'])
+    E.SubElement(types,'{'+CT+'}Override',PartName='/xl/styles.xml',
+                 ContentType='application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml')
+    E.register_namespace('',CT)
+    parts['[Content_Types].xml']=E.tostring(types,encoding='utf-8',xml_declaration=True)
+    buffer=io.BytesIO()
+    with ZipFile(buffer,'w',ZIP_DEFLATED) as book:
+        for n,data in parts.items(): book.writestr(n,data)
+    return buffer.getvalue()
 with ZipFile(source) as src,ZipFile(candidate) as dst:
     parts={n:dst.read(n) for n in dst.namelist()};records=[]
     for n in [6,7]:
@@ -151,7 +181,7 @@ with ZipFile(source) as src,ZipFile(candidate) as dst:
         assert len(rels)==1 and rels[0].get('Type')==R+'/package'
         workbook=posixpath.normpath(posixpath.join(posixpath.dirname(old),rels[0].get('Target'))).lstrip('/')
         newbook=f'ppt/embeddings/preserved-source-slide{n}.xlsx'
-        blob=src.read(workbook);parts[newbook]=blob;parts[new]=xml
+        blob=workbook_font(src.read(workbook));parts[newbook]=blob;parts[new]=xml
         rels[0].set('Target',posixpath.relpath(newbook,posixpath.dirname(new)))
         E.register_namespace('',REL)
         parts[relpart(new)]=E.tostring(rels,encoding='utf-8',xml_declaration=True)
@@ -167,15 +197,17 @@ print(json.dumps(records))
 `,sourceCopy,candidate,preserved],{encoding:'utf8',maxBuffer:1024*1024});
 if(repair.status!==0)throw Error(repair.stderr||repair.error?.message||'Source chart preservation failed');
 await fs.writeFile(path.join(build,'preserved-source-charts.json'),repair.stdout);
-const finalPath=process.argv[2]||path.join(repo,'outputs/report-finalization',path.basename(build),'COMP4901B_research.pptx');
+const finalPath=process.argv[2] ? path.resolve(process.argv[2]) : path.join(repo,'outputs/report-finalization',path.basename(build),'COMP4901B_research.pptx');
 await fs.mkdir(path.dirname(finalPath),{recursive:true});
 const result=await finalizePresentation({workspaceDir:repo,candidatePath:preserved,finalPath,
  explicitTotalSlideCount:12,pythonExecutable:process.env.RUNTIME_PYTHON,
+ sourcePresentationPath:sourceCopy,
  integrityValidatorPath:path.join(skill,'container_tools/inspect_presentation_package_integrity.py'),
  layoutValidatorPath:path.join(skill,'container_tools/inspect_presentation_layout_geometry.py'),
- layoutArgs:['--expected-slide-size-emu','12192000,6858000','--validate-heading-fit',...([3,4,5,8,9,12].flatMap(n=>['--require-native-table-slide',String(n)]))],
+ layoutArgs:['--expected-slide-size-emu','12192000,6858000','--cover-role','preserve','--require-data-issue-slide','11',...([3,4,5,8,9,12].flatMap(n=>['--require-native-table-slide',String(n)]))],
  requiredNativeTableOwnerSlides:[3,4,5,8,9,12],requiredNativeChartOwnerSlides:[6,7,10],requiredEmbeddedWorkbookChartOwnerSlides:[6,7],
  materializeLiteralChartWorkbooks:true,
+ chartSources:{'ppt/slides/charts/chart3.xml':'results/pregeneration_diagnostics.json, grid.assessment, and results/pregeneration_audit.json, assessment endpoints.'},
  fontPolicy:{basis:'reference',families:[font],referencePath:sourceCopy,referenceSha256:sourceSha256},
  verifyArtifactToolImport:true,receiptPath:path.join(build,'validation.json')});
 console.log(JSON.stringify({finalPath,build,slides:p.slides.items.length,font,sha256:result.finalSha256}));

@@ -236,7 +236,12 @@ C_{\mathrm{prefill},i}=F_i+P_i+b_iI_i+(1-a_i)D_i+a_iT_i.
 \end{equation}
 The cache measures only total $S$, not $F,D$. Sensitivity scenarios $F=\rho S$, $\rho\in\{0,.25,.5,1\}$, are assumptions, not measured timings or empirical bounds. Even including zero prefill, the largest selected assessment gain is $1.33\pp$. Its high-budget rule acquires IC for 10/128 questions and changes five choices, all correctness-neutral relative to the same cheap cut without IC. Separately tuned cheap thresholds cannot isolate IC's incremental value.
 
-QA cache reuse requires the same model and exact QA prefix, retained KV and valid continuation state. A different IC prompt cannot supply QA KV; neither can the other model. Our IC forward sets \texttt{use\_cache=False}. A reliable deployment comparison would require paired prefill/decoding, feature-transfer, CPU-probe and retained-KV/interposition timings. No such job was run after the unpromising development evidence.
+QA cache reuse requires the same model and exact QA prefix, retained KV and valid continuation state. The original audit assumed its prefill costs. A separate cheap-probe timing run supplies component measurements below. IC interposition with a live QA cache and deployment latency still require measurement.
+
+\subsection{Measured prefill timing follow-up}
+Noah Breidung collected separate warm component timings on a reported Kaggle T4 configuration for the same development questions. The export reuses the archived scores and correctness labels. On assessment, mean prefill, continuation and probe times are 107.80, 227.72 and 0.635\,ms. Strong QA averages 1.9563\,s in this run versus 1.6322\,s in the earlier audit. All comparisons use costs from within their respective runs.
+
+With the same calibration-selected choices, replay costs 547.84\,ms for prefill-first and 564.13\,ms for answer-first, a saving of 16.29\,ms (paired pointwise 95\% interval 7.74--26.17). Both paths inherit 38.54\% expected EM by construction. Random preselection reaches 39.38\% at the prefill policy's realized cost, a router difference of $-0.84\pp$ $[-4.16,2.30]$. The frozen thresholds reach at most 584.52\,ms on assessment, below the 587.09\,ms target. The collection notebook is needed to verify probe accounting and decoder parity. This replay covers cheap-probe routing and leaves selective IC interposition unresolved. Appendix~\ref{app:timing} details the audit.
 
 \section{Failure Analysis and Implications}
 \label{sec:failure}
@@ -247,6 +252,8 @@ At original $\lambda=.4$, selected strong calls yield .360 net correct answers p
 
 \paragraph{Complementarity and the oracle ceiling.}
 The assessment cohort contains 42 both-correct, 50 both-wrong, 31 rescue and five harm cases. A free label-aware oracle could achieve 78/128 (60.94\%), versus strong-only 57.03\%. At that accuracy, minimum replay cost is .6123\,s for preselection and .7039\,s answer-first. This unattainable oracle shows headroom for better targeting, not a demonstrated system. It also cautions against generalizing observed random-mixture dominance to all routers.
+
+Noah Breidung's budget comparison uses this same archived assessment. At the frozen adaptive rule's .587090\,s cap, adaptive IC scores 40.63\% and independent preselection 40.49\%. Oracle preselection reaches 58.59\% under a hard cap or 59.21\% in expectation. Each rescue adds one correct answer at positive incremental cost. Taking the cheapest rescues first gives the deterministic frontier, while randomizing the next rescue gives the expected bound. The answer-first oracle reaches 54.06\% in expectation before scoring costs. These diagnostic bounds presume access to both outcomes and costs.
 
 \paragraph{Interpreting the original negative finding.}
 Answer-first execution imposes avoidable cost for an IC-only rule. It does not invalidate the frozen adaptive-versus-cheap contrast: both original methods pay small QA. The architectural audit narrows that finding's scope without reversing it. Similarly, IC's useful local decision changes do not establish an equal-budget advantage. Confidence discrimination, counterfactual escalation benefit and the cost of obtaining information must be assessed jointly.
@@ -350,5 +357,11 @@ The original frozen test is tied to committed methods, inference-source hashes a
 The architecture audit was completed at repository commit \texttt{ffe94cf}; the consolidated report/presentation at \texttt{efc0fcc}; collaborator documentation at \texttt{2a2b48a}. This conference-format revision changes presentation only. Private caches and the preserved fresh-test manifests are deliberately excluded from the submission archive; access instructions and hash records remain in the reproducibility guide. This means a reviewer can inspect all reported aggregate claims without GPU inference, but cannot independently reconstruct every paired interval from the archive alone.
 
 The original correctness and rescue AUROC values condition on different populations; the former uses all queries, the latter only small-model errors. Benefit-extension rescue-versus-rest AUROC is yet another target and is not interchangeable with either. The architecture audit's free label-aware oracle and assumed prefill curves are diagnostics, not implemented deployable policies.
+
+\section{Timing Export Reproduction and Scope}
+\label{app:timing}
+The \href{https://github.com/KringeKrimson/adaptive-confidence-acquisition/pull/2}{timing PR} exports 256 rows in the original calibration and assessment order. Its point estimates follow prefill cost $F+P+(1-a)D+aT$ and answer-first cost $L+aT$, where $L$ is the exported answer-first small timing. The 16.29\,ms saving (2.89\%) assumes $L$ includes probe scoring. If $L$ excludes it, adding the exported probe time yields a 16.93\,ms mean saving. The notebook and exact runtime are unavailable to verify the collection boundary and continuation parity.
+
+The offline verifier reproduces the primary intervals using 10,000 paired assessment draws and seed 4907. It holds the routing weights fixed and rematches random direct selection to the replayed cost in each draw. Calibration uses a score-at-or-below rule with frozen thresholds and weights. The 587.09\,ms target comes from archived timings. The follow-up's realized costs, matching and intervals come entirely from the fresh timing columns. They exclude IC, switching, queueing and loading. The course ZIP includes the verifier and excludes the per-query export.
 
 \end{document}

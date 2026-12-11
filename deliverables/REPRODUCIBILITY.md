@@ -106,9 +106,44 @@ highlighted after replay and was never selected for confirmation.
 
 Warm component replay is not deployment latency. Ordinary QA prefill/decoding
 and retained-KV/interposition costs were not measured separately; the audit's
-prefill fractions are hypothetical. The proposed development timing measurement
-was not run. No new GPU calls, fitting or policy searches are needed for final
-manuscript preparation.
+prefill fractions in the original audit are hypothetical. The later timing export
+below supplies separate cheap-probe component measurements. The original costs
+and selective-IC sensitivity analysis retain their original inputs.
+
+## Noah's development follow-ups
+
+- **Oracle budget analysis ([PR #1](https://github.com/KringeKrimson/adaptive-confidence-acquisition/pull/1)).**
+  Run `python scripts/plot_oracle_routing.py --out outputs/oracle_routing.svg`.
+  This reproduces the figure from tracked aggregates. Optional
+  `--development-cache outputs/kaggle-qwen15-v6/outputs/qwen15screen` independently
+  rebuilds both oracle frontiers from the original 128-query assessment cache.
+  The course archive supports aggregate regeneration.
+- **Prefill timing ([PR #2](https://github.com/KringeKrimson/adaptive-confidence-acquisition/pull/2)).**
+  From a clone with PR access, extract the reviewed export and replay it on CPU:
+
+  ```bash
+  git fetch origin pull/2/head
+  mkdir -p outputs/prefill-review
+  git archive 495e8d15470c4e2691fa258c8509571d39e96da0 results/prefill_routing_timing | tar -xf - -C outputs/prefill-review
+  python scripts/verify_prefill_timing.py outputs/prefill-review/results/prefill_routing_timing --methods results/qwen15_methods.json
+  ```
+
+  The verifier checks the split IDs when the original methods file is available.
+  In the clean archive omit `--methods`. The replay matches the headline point
+  estimates and intervals with 10,000 paired draws and seed 4907. The export
+  charges prefill plus probe plus the selected continuation/strong branch.
+  Answer-first uses `answer_first_small_seconds` plus strong time on escalation.
+  Probe inclusion in that timing column still needs the collection code.
+  If it excludes probe time, adding the exported probe time changes the mean
+  paired saving from 16.29 to 16.93 ms/query.
+
+The PR's CSV matches all 256 archived IDs, scores and correctness labels.
+Verifying those fields establishes replay alignment. The collection notebook,
+versioned Kaggle link, runtime/model manifest, timing boundaries and decoder/KV
+parity checks are still needed to verify the measurement itself. The export uses
+new component timings on reused development questions and tests cheap-probe
+routing. No evaluation of the selective-IC forward with retained QA KV is
+available. PR #2 awaits these collection details. The ZIP excludes the raw CSV.
 
 ## Collaborator setup and Kaggle execution
 

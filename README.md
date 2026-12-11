@@ -28,6 +28,13 @@ official, unchanged ACL style used by EMNLP, approved for this report and pinned
 at `d5adc823ff0f80f98c80405ca0ab66c68e684409`. Check any additional course-specific
 disclosure requirements before submission.
 
+## Contributors
+
+- **Sushobhan Rai** developed the adaptive-IC evaluation pipeline and led the
+  frozen confirmatory evaluation and course deliverables.
+- **Noah Breidung** developed the budget-constrained oracle comparison and ran
+  the TriviaQA prefill routing timing investigation. [GitHub profile](https://github.com/noahbreidung)
+
 ## Oracle routing under a compute budget
 
 ![Budget curves for oracle preselection, random preselection and frozen adaptive IC](deliverables/figures/oracle_routing.svg)
@@ -75,6 +82,18 @@ both oracle frontiers from per-question records and check them against the
 archived costs and scores. See the
 [reproducibility guide](deliverables/REPRODUCIBILITY.md#private-files-needed-for-full-per-query-replay)
 for the cache location.
+
+## Prefill routing timing follow-up
+
+Noah's separate Kaggle run split small-model prefill and continuation costs on
+the same development questions. The exported timings and archived decisions
+give a paired replay saving of **16.29 ms/query** (95% interval 7.74–26.17 ms),
+conditional on the answer-first column including probe overhead. Prefill routing
+reached 38.54% expected exact match versus 39.38% for random preselection at its
+realized cost. The interval for that difference spans zero. The timing study
+covers cheap-confidence routing. Selective IC interposition remains unmeasured.
+The collection notebook and timing boundaries still need verification.
+[Timing artifacts and review status](deliverables/REPRODUCIBILITY.md#noahs-development-follow-ups)
 
 ## Course submission and offline reproduction
 
