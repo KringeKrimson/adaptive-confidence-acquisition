@@ -1,0 +1,31 @@
+{
+  "stage": "Retrospective development cohort, prospective instruction intervention. Read the supplied independent reassessment before freezing.",
+  "conditions": {
+    "A": "Answer the question with only the short entity answer. Do not explain.",
+    "B": "Give only the short entity that answers the question, without any explanation.",
+    "invariant": "Replace the ordinary QA system message content only. Keep the Question: user message byte-identical, with no demonstrations, hints, question paraphrases, format changes or additional context."
+  },
+  "factorized_protocol_sha256": "0158e7e4e3352ec945046ba7f79a1ca6bc23a286da356f29d5ee20f3971b0552",
+  "questions_fingerprint": "1dee285b5a27bfcf10a9044847c2d2760d9f65a402bd5f3d761e040164081f9f",
+  "archive_answers_fingerprint": "5d21dba1c579b3dbfe0551fa1c85befb45a1709c3943ebf163de7825c5a46e0a",
+  "archive_manifest_fingerprint": "7d63d107110feb69b2c09fb84aed19df529222470cc5c0240cc523e4c729470a",
+  "cohort": {"size": 256, "A_small_errors": 181, "A_rescues": 85, "A_harms": 10, "A_shared_failures": 96, "A_shared_successes": 65},
+  "primary": {
+    "allocation": "Rescue-informed selects all A rescues. Error-informed draws the same number without replacement uniformly among all A small errors. Compute expected EM analytically from marginal selection probabilities. Same expected number of strong calls also under unconditional random preselection.",
+    "bootstrap": "10000 paired query resamples, NumPy seed 49127, percentile pointwise 95% intervals. Keep both A/B model outcomes and B timings paired. Recompute the rescue share and error-informed sampling fraction within the bootstrap draw so the two policies always have equal strong-call allocation. Secondary matched-cost comparators rematch within each draw. Undefined ratios are reported separately and excluded from their intervals.",
+    "practical_threshold": 0.03,
+    "decision": "Meaningful persistence if estimate >= 0.03 and paired 95% lower bound > 0. Limited transfer if paired upper bound < 0.03. Otherwise inconclusive."
+  },
+  "secondary": {
+    "transitions": "Four paired correctness states: shared failure, rescue, harm, shared success. Report A-to-B transitions, rescue retention and destination, marginal changes in shared failure/harm, signed-benefit exact agreement and signed-benefit Pearson correlation.",
+    "economic": "Direct model preselection replay with B timings only. At the realized B mean cost of the fixed A rescue route, match both error-informed and unconditional random by analytically setting the fraction of their eligible pool. Report infeasibility outside [0,1], without extrapolation. Use the same one-model preselection architecture for all.",
+    "oracle": "B full correctness-and-cost expected-budget ceiling. Begin per query with the cheaper model, preferring correctness when costs tie. Buy positive-benefit switches by ascending marginal cost, fractionally at the boundary. Show 101 evenly spaced budgets between the lower and upper attainable expected costs as well as policy points.",
+    "retention": "Report transfer contrast divided by the identical-outcome A reference. Separately report the signed share of B oracle gain over unconditional random recovered by the transferred policy at its realized matched cost. No clipping of negative retention."
+  },
+  "inference": {
+    "checkpoints": "Use the two model/revision bindings from the exact archived manifest. Anonymous downloads only.",
+    "config": "Batch-one sequential greedy QA, NF4 double quantization with FP32 compute, eager attention, GPU 0, do_sample=False, KV caching, max_new_tokens=64, first nonempty answer line and finite-logits guard. Preserve original code bytes and small-model feature hook as part of the service-time boundary. Discard captured features for B after timing. Original scorer and all aliases unchanged.",
+    "compatibility": "Require Tesla T4, same CUDA build and archived torch, transformers, accelerate, bitsandbytes, tokenizers and safetensors versions. Record Python, driver, all historical package differences and visible device details. Each model's usual warm-up is an A-prompt replay on the first frozen holdback question as a structural check of archived input token count. Record answer and output-token agreement as compatibility diagnostics without treating one replay as representative; abort on input-token mismatch. Warm-up, loading and environment setup are excluded from B cost.",
+    "work": "Exactly one B generation per model per holdback query. Atomic checkpoints and strict run binding. No IC, training, extra prompt variant, archived/fresh test access, or update to the frozen manuscript."
+  }
+}

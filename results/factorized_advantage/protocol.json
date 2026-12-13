@@ -1,0 +1,38 @@
+{
+  "stage": "Retrospective internal development holdback. No prospective or confirmatory inference.",
+  "pre_evaluation_correction": "The initial runner stopped before the holdback was loaded because one calibration query had a negative observed strong-minus-small cost gap. The cost oracle is defined for both cost orderings. Candidates, partitions, thresholds, budgets and criteria are unchanged.",
+  "manifest_fingerprint": "7d63d107110feb69b2c09fb84aed19df529222470cc5c0240cc523e4c729470a",
+  "historical_methods_fingerprint": "59ef6e267603260190ade5468e7e54d248c25ba11ababec32cdb276d220fa8ed",
+  "population": "Only the 1024 previously used official-train fitting queries in the compatible paired benefit-development cache. Previously inspected calibration and assessment, consumed test and reserved test are excluded.",
+  "split": {
+    "salt": "aca-factorized-comparative-advantage-dev-v1",
+    "method": "Lexicographically sort SHA-256(salt + newline + normalized question), break hash ties by query ID. Require unique IDs and normalized questions. First 512 fit, next 256 calibration, last 256 evaluation.",
+    "sizes": [512, 256, 256]
+  },
+  "evaluation": {
+    "allocation_fractions": [0.1, 0.25, 0.5, 0.75],
+    "budget_fractions_of_endpoint_span": [0.1, 0.25, 0.5, 0.75],
+    "threshold_calibration_fractions": [0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.98, 1],
+    "allocation": "Score-ranked fractional quota on evaluation covariates only. Ties receive equal probabilities. Random allocation is the query-independent same-rate comparator.",
+    "economic": "Calibration scores set allocation thresholds. Compute policies at those thresholds on evaluation, then cost-only interpolate the nearest bracketing policies and include small-only and strong-only bypass endpoints. No label-aware selection or convex hull fitting. Report a secondary deployable version with mixture chosen on calibration and unchanged on evaluation, compared to random at its realized cost.",
+    "direct_cost_control": "Additional original-style control, separately per architecture. Use archived ridge alphas, original penalty and threshold grids and calibration-only empirical utility. Pick nearest cost brackets from those policies and shared endpoints.",
+    "oracle": "At allocation, spend quota on rescues first then ties then harms. At budgets, full paired correctness and individual incurred costs for free. Start each query with the cheaper model (breaking identical costs by correctness), then fund beneficial switches by increasing absolute cost gap. This handles either model being faster on an individual query. Attainable only as a retrospective ceiling. Fraction recovered uses gain over matched random divided by oracle gain over matched random. Missing when denominator is zero.",
+    "bootstrap": "10000 paired query resamples, NumPy seed 49126. Rank quotas recalculated within resamples, calibration cutoffs fixed. Recompute mean endpoint costs and cost-only matching weights per draw. Percentile intervals pointwise 95%. Bonferroni familywise 95% across the 48 economic contrasts (3 new methods x 2 architectures x 4 budgets x 2 comparators) and separately across the 6 allocation contrasts at 50% vs direct. No training/calibration refitting in intervals."
+  },
+  "features": {
+    "query_first": "Raw question, train-only word TF-IDF set as in the original extension, with batch-one CPU extraction and prediction timed. Only selected model answers.",
+    "answer_first": "Original 1536-dimensional ordinary-query prompt hidden representation, train-only standardization, with batch-one CPU conversion, transformation and prediction timed. Charge full small QA on all scored queries and strong QA on escalation. No unmeasured prefill/KV savings.",
+    "stacking": "None. A marginal correctness predictor in the harm prior is independently fit to actual correctness; the prior multiplies its out-of-sample probabilities by a training label frequency. No second-stage model receives fitted scores."
+  },
+  "candidates": {
+    "correctness": "Existing cheap-confidence formulation refit on the holdback's fit partition with C=0.01, score 1-P(small correct). Query-only analogue is a control for feature access.",
+    "direct": "Existing multi-output ridge signed-benefit formulation refit, fixed archived alphas: query 10, hidden 1000. Fit signed benefit and both QA costs, use clipped signed-benefit for matched formulation comparison.",
+    "separate": "Two logistic classifiers for marginal rescue and harm, C=0.01. Score difference; do not reweight classes.",
+    "disagreement": "Logistic disagreement and logistic strong win fit on disagreement-only, C=0.01. Score disagreement probability times twice conditional strong-win probability minus one.",
+    "harm_prior": "Use marginal logistic rescue, C=0.01. Harm probability is fitted P(small correct) times Beta(0.5,0.5)-smoothed P(strong wrong | small correct) from training labels. Score difference.",
+    "single_class": "For empty or single-class binary targets use their Beta(0.5,0.5) posterior mean."
+  },
+  "costs": "Historical per-query warm NF4 QA service times and locally measured batch-one CPU overhead (median of 5 passes per query). Charge feature conversion, transform and score combination. Capture of the original hidden state is already included in the cached small-path cost. Do not mix in the separate prefill timing run. Cold starts, batching/concurrency and cross-host interaction are not modeled.",
+  "decision": "Credible development support requires the same new formulation-architecture to beat direct targeting at 50% allocation (six-contrast familywise 95% lower bound > 0) and at a prespecified budget beat cost-matched random by >= 3 percentage points with economic familywise lower bound > 0, beat direct at the same budget with economic familywise lower bound > 0, and exceed the original-style cost-adjusted direct control in point estimate at that budget. Otherwise stop. Even a pass is retrospective and would warrant only independent development evaluation.",
+  "fresh_development_requirement": "No untouched compatible paired development cache. Minimum planned repeat: 256 unused nonreserved official-train questions, excluding all prior development IDs and normalized questions. Obtain 256 small QA calls with its hidden hook plus 256 strong QA calls, cached paired EM and warm costs; no IC calls. This would give an independent development estimate and is not a power guarantee for rare harms. No new inference in this diagnostic."
+}
