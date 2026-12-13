@@ -65,12 +65,15 @@ standalone architecture audit remain historical records, not competing reports.
 | Post-test model preselection | `qwen15_exploratory_mixture.json` | `src/aca/exploratory_mixture.py`; same original-test cache |
 | Benefit-aware development STOP | `benefit_protocol.json`, `benefit_methods.json`, `benefit_development.json`, `benefit_diagnostics.json`, `benefit_provenance.json`, `benefit_reservation.json` | `src/aca/benefit.py`, `benefit_analysis.py`; `outputs/kaggle-benefit-development-v1/` |
 | Pre-generation development audit, `ffe94cf` | `pregeneration_protocol.json`, `pregeneration_selected.json`, `pregeneration_audit.json`, `pregeneration_diagnostics.json`, `pregeneration_provenance.json` | `src/aca/pregeneration.py`, `scripts/report_pregeneration_audit.py`; `outputs/pregeneration-audit/` and original development cache `outputs/kaggle-qwen15-v6/outputs/qwen15screen/` |
+| Information headroom and routing-gain decomposition, retrospective | [`information_headroom/analysis.json`](../results/information_headroom/analysis.json) | `scripts/analyze_information_headroom.py`, original 128 calibration and 128 assessment records |
+| Factorized benefit prediction, retrospective development STOP | [`factorized_advantage/`](../results/factorized_advantage/) | `scripts/analyze_factorized_advantage.py`, 512/256/256 split of the 1,024 historically used fitting queries |
+| Cross-prompt transfer, pending | [`cross_prompt/protocol.json`](../results/cross_prompt/protocol.json), [`archive_validation.json`](../results/cross_prompt/archive_validation.json) | `scripts/build_cross_prompt_notebook.py`, `kaggle/cross_prompt_runner.py`, `scripts/analyze_cross_prompt.py` |
 
 Training/calibration/assessment are 1,024/128/128 official-training questions.
 The original 512-question test was evaluated once under its frozen protocol, then
-reused for explicitly exploratory analysis. Development data were reused for both
-follow-ups. The reserved fresh 512 questions exclude all 3,104 earlier distinct
-queries and remain unused. No new final-test evaluation belongs to the final
+reused for explicitly exploratory analysis. Later diagnostics use official-training
+queries from the archived development data. The reserved fresh 512 questions
+exclude all 3,104 earlier distinct queries and remain unused. No new final-test evaluation belongs to the final
 writing/figure-validation workflow.
 
 All intervals use 10,000 paired query bootstrap samples. Original confirmation
@@ -80,6 +83,53 @@ Bonferroni-16. The architecture audit uses 4905 with selected-family Bonferroni-
 and matched-budget Bonferroni-9 as separate families. Its retrospectively
 highlighted .5-cut intervals are pointwise, unadjusted and not confirmatory.
 Zero differences for identical endpoint mixtures do not establish signal equivalence.
+
+## Recent development analyses
+
+The [information-headroom report](INFORMATION_HEADROOM.md) gives the analytic
+and empirical oracle frontiers, an exact targeting and cost decomposition, and
+the free-IC and acquisition diagnostics. Its oracles use privileged outcomes and,
+in the full oracle, individual service times. The headroom results use the
+original warm timing cache. Noah's separate prefill timings are a distinct
+measurement and enter only the optional alignment check.
+
+The [factorized report](FACTORIZED_ADVANTAGE.md) records the fixed model
+formulations, paired intervals, and STOP decision. Its evaluation is a new
+holdback for the refit within previously used training data. CPU feature and
+scoring times are combined with cached warm GPU service times. The saved
+aggregate can regenerate its plots from a clone:
+
+```bash
+python scripts/plot_factorized_advantage.py results/factorized_advantage/analysis.json \
+  --out outputs/factorized-advantage-figures
+```
+
+With the separately shared caches, reproduce the diagnostics and verify the
+cross-prompt archive without GPU work:
+
+```bash
+python scripts/analyze_information_headroom.py \
+  --development-cache outputs/kaggle-qwen15-v6/outputs/qwen15screen \
+  --saved-decisions outputs/pregeneration-audit/assessment_decisions.json \
+  --out outputs/information-headroom-reproduction
+python scripts/analyze_factorized_advantage.py \
+  --paired-cache outputs/kaggle-benefit-development-v1/development \
+  --out outputs/factorized-advantage-reproduction
+python scripts/analyze_cross_prompt.py --archive-only \
+  --paired-cache outputs/kaggle-benefit-development-v1/development \
+  --out outputs/cross-prompt-archive-validation.json
+```
+
+The [cross-prompt report](CROSS_PROMPT_TRANSFER.md) records the frozen prompt,
+cohort, analytical reference and exact replay commands for a completed run.
+Version 1 stopped during a PyTorch/torchvision CUDA import mismatch before
+producing Condition B checkpoints. The builder removes optional torchvision
+inside the Kaggle runtime and checks the Qwen2 import in a fresh process. The
+pinned inference package versions remain part of the compatibility check.
+Version 2 was queued at the last verified check. Its empirical analysis requires
+a complete, checksum-bound Condition B export. The 17.61-point value in the
+archive validation assumes identical outcomes and is an analytical reference.
+[Version 2](https://www.kaggle.com/code/sushobhanrai/notebook34fdb56514?scriptVersionId=382277340).
 
 ## Preservation and local archives
 
@@ -226,6 +276,9 @@ archives/directories, preserving their relative paths:
 | Original confirmation and post-test mixture | `outputs/kaggle-confirmatory-v7/outputs/confirmatory/`, including scores, manifests, component records and decisions; archive hash is in `qwen15_confirmatory_provenance.json` |
 | Original development and pre-generation audit | `outputs/kaggle-qwen15-v6/outputs/qwen15screen/` and `outputs/pregeneration-audit/`, including its results and assessment decisions |
 | Benefit development STOP | Complete `outputs/kaggle-benefit-development-v1/` or the verified benefit ZIP identified above; includes restored features and portable analysis models |
+| Information headroom | Original development cache and optional frozen assessment decision replay as listed above. The archived Noah timing CSV serves only the optional alignment check. |
+| Factorized prediction and cross-prompt archive validation | `outputs/kaggle-benefit-development-v1/development/`, including aligned paired QA records and the archived inference manifest. |
+| Cross-prompt empirical replay | The paired benefit-development cache and a completed `cross-prompt-results/` export containing both Condition B model records, the runtime and inference manifests, and the collection checksum. Access to the private Kaggle notebook is separate from GitHub access. |
 | Exact reservation / benefit bundle reconstruction | `outputs/benefit_inputs/excluded.json`, `reservation.json` and `fresh_test/queries.json`; preserve the reservation hashes and leave the fresh test unused |
 
 Use a private file transfer or separately grant access to the matching Kaggle

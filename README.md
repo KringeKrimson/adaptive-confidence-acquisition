@@ -18,15 +18,39 @@ predictors failed their development gate. The pre-generation audit found lower
 replayed cost for one unselected IC-only rule, but no stable IC advantage across
 calibration and assessment. The fresh 512-question reservation remains unused.
 
-The report consolidates all completed findings through audit commit `ffe94cf`.
-The [earlier group summary](RESEARCH_SUMMARY.md) and
-[standalone development audit](deliverables/PREGENERATION_AUDIT.md) remain historical
-records. No further GPU experiments, model training or routing searches are planned.
-The conference-format PDF has eight main-text pages, one reference page and two
-appendix pages. Authors: **Sushobhan Rai and Noah Breidung**. The PDF uses the
-official, unchanged ACL style used by EMNLP, approved for this report and pinned
+The conference-format PDF records the course manuscript as packaged. The
+[earlier group summary](RESEARCH_SUMMARY.md) and
+[pre-generation audit](deliverables/PREGENERATION_AUDIT.md) document earlier
+stages. The PDF has eight main-text pages, one reference page and two appendix
+pages. Authors: **Sushobhan Rai and Noah Breidung**. The PDF uses the official,
+unchanged ACL style used by EMNLP, approved for this report and pinned
 at `d5adc823ff0f80f98c80405ca0ab66c68e684409`. Check any additional course-specific
 disclosure requirements before submission.
+
+## Recent research
+
+- **Completed, retrospective development.** The information-restricted oracle
+  and exact routing-gain decomposition show that, at 0.587 warm s/query, free
+  knowledge of small-model correctness recovers 16.0% of the gain available to
+  the full hindsight oracle. Free rescue identification recovers 96.9%.
+  [Analysis, assumptions and figures](deliverables/INFORMATION_HEADROOM.md).
+- **Completed, retrospective development.** Factorized rescue and harm
+  prediction did not outperform direct signed-benefit regression reliably.
+  The best new cost-matched point was +1.16 percentage points over random
+  preselection, with a paired pointwise 95% interval of −2.28 to +4.70.
+  No candidate met the prespecified development gate.
+  [Factorized experiment](deliverables/FACTORIZED_ADVANTAGE.md).
+- **Pending.** The frozen cross-prompt experiment uses the same 256-question
+  development holdback and changes only the system instruction. Version 1
+  failed during dependency setup before collecting predictions. The
+  dependency-only Version 2 retry was queued at the last verified check.
+  Empirical transfer results are pending.
+  [Cross-prompt protocol and execution record](deliverables/CROSS_PROMPT_TRANSFER.md).
+
+These standalone reports preserve their evidence status separately from the
+original confirmatory result and the post-test preselection analysis. The
+[reproduction commands](deliverables/REPRODUCIBILITY.md#recent-development-analyses)
+identify the aggregate inputs and private caches needed for replay.
 
 ## Contributors
 
