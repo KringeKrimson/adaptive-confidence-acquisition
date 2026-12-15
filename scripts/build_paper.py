@@ -11,12 +11,10 @@ import sys
 from pypdf import PdfReader
 
 REPOSITORY_URL = "https://github.com/KringeKrimson/adaptive-confidence-acquisition"
-VIDEO_PENDING = "[PENDING:"
-
 REPO=Path(__file__).resolve().parents[1]
 
 
-def build(out, pdf=None, require_video=False):
+def build(out, pdf=None):
     out=Path(out).resolve();out.mkdir(parents=True,exist_ok=True)
     source=REPO/'deliverables'
     pdflatex=shutil.which('pdflatex');bibtex=shutil.which('bibtex')
@@ -47,7 +45,8 @@ def build(out, pdf=None, require_video=False):
         raise RuntimeError(f'References start on page {references+1}; the course requires exactly six main pages')
     if 'Acknowledgments and Author' not in ' '.join(text[references:]):
         raise RuntimeError('Acknowledgments and author contributions must appear after the main text')
-    if re.search(r'\\appendix\b', (source/'REPORT.tex').read_text()):
+    manuscript = (source/'REPORT.tex').read_text()
+    if re.search(r'\\appendix\b', manuscript):
         raise RuntimeError('Keep supplementary appendices in the repository')
     uris = []
     for annotation in reader.pages[0].get('/Annots', []):
@@ -56,15 +55,11 @@ def build(out, pdf=None, require_video=False):
             uris.append(str(target))
     if REPOSITORY_URL not in uris:
         raise RuntimeError('First page is missing the embedded GitHub URL')
-    video_pending = VIDEO_PENDING in text[0]
-    video_urls = [uri for uri in uris if uri.startswith(('https://','http://'))
-                  and not uri.startswith(REPOSITORY_URL)]
-    if not video_pending and len(set(video_urls)) != 1:
-        raise RuntimeError('Embed one presentation video URL on the first page')
-    if video_pending and require_video:
-        raise RuntimeError('The PDF still has the presentation video placeholder')
+    video = re.search(r'\\newcommand\*?\{\\videourl\}\{(https://[^{}\s]+)\}', manuscript)
+    if not video or video.group(1) not in uris:
+        raise RuntimeError('First page is missing the presentation video URL from REPORT.tex')
     receipt=dict(total_pages=len(text),main_pages=references,references_start_page=references+1,
-                 github_url=REPOSITORY_URL,video_url=video_urls[0] if not video_pending else None,
+                 github_url=REPOSITORY_URL,video_url=video.group(1),
                  saved_results_only=True,new_research_inference=False)
     (out/'validation.json').write_text(json.dumps(receipt,indent=2)+'\n')
     if pdf:
@@ -78,5 +73,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out',default='outputs/paper-build')
     parser.add_argument('--pdf',help='Optional final PDF destination')
-    parser.add_argument('--require-video', action='store_true', help='Reject the draft video placeholder')
-    args=parser.parse_args();build(args.out,args.pdf,args.require_video)
+    # Older build commands requested this check explicitly. It is now mandatory.
+    parser.add_argument('--require-video', action='store_true', help=argparse.SUPPRESS)
+    args=parser.parse_args();build(args.out,args.pdf)

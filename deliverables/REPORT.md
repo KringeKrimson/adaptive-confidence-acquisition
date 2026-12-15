@@ -777,14 +777,14 @@ threshold search or test evaluation was performed for this manuscript revision.
    *Query-Level Uncertainty in Large Language Models*. ICLR 2026.
    [arXiv:2506.09669v4](https://arxiv.org/html/2506.09669v4);
    [released implementation, pinned commit](https://github.com/tigerchen52/query_level_uncertainty/tree/5c15b32a6f9f36688098d0a749cb68bad11e9f23).
-2. **Lingjiao Chen, Matei Zaharia and James Zou.** (2023).
+2. **Lingjiao Chen, Matei Zaharia and James Zou.** (2024). TMLR.
    *FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving
-   Performance*. [arXiv:2305.05176](https://arxiv.org/abs/2305.05176).
+   Performance*. [Published paper](https://lchen001.github.io/papers/2024_FrugalGPT_TMLR.pdf).
 3. **Isaac Ong, Amjad Almahairi, Vincent Wu, Wei-Lin Chiang, Tianhao Wu,
    Joseph E. Gonzalez, M. Waleed Kadous and Ion Stoica.** (2025).
    *RouteLLM: Learning to Route LLMs with Preference Data*. ICLR 2025.
    [arXiv:2406.18665v4](https://arxiv.org/html/2406.18665v4);
-   [conference paper](https://openreview.net/pdf?id=8sSqNntaMr).
+   [conference proceedings](https://proceedings.iclr.cc/paper_files/paper/2025/hash/5503a7c69d48a2f86fc00b3dc09de686-Abstract-Conference.html).
 4. **Jasper Dekoninck, Maximilian Baader and Martin Vechev.** (2026 revision;
    first submitted 2024). *A Unified Approach to Routing and Cascading for LLMs*.
    [arXiv:2410.10347v4](https://arxiv.org/html/2410.10347v4).

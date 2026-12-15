@@ -6,7 +6,7 @@ Course research project with a six-page manuscript.
 
 [Manuscript PDF](deliverables/COMP4901B_report.pdf) · [LaTeX source](deliverables/REPORT.tex) · [Code ZIP](deliverables/COMP4901B_code.zip) · [Existing slides](deliverables/COMP4901B_research.pptx) · [Submission notes](deliverables/SUBMISSION_REVIEW.md)
 
-**Presentation video:** link pending.
+[Presentation video](https://drive.google.com/file/d/13QM05c20-mHG2n8QLq4bzRALiIta80Lr/view?usp=sharing)
 
 ## Research overview
 
@@ -14,9 +14,9 @@ We study small-to-strong routing on closed-book TriviaQA with Qwen2.5-1.5B-Instr
 
 ![Development-assessment oracle frontiers and the matched-cost gain decomposition](deliverables/paper_figures/paper_information.png)
 
-- **Frozen confirmation.** Selective Internal Confidence failed the three-percentage-point target versus cost-matched cheap routing on the 512-query test. Independent model preselection exposed the cost of unnecessary small generation in a subsequent post-test comparison.
-- **Development diagnostics.** At 0.587 warm seconds/query, free small-correctness information recovered 16.0% of the gain available to a full hindsight oracle. Free rescue information recovered 96.9%. Direct and factorized comparative-advantage predictors did not clear their development gates.
-- **Privileged cross-prompt diagnostic.** Under one frozen instruction paraphrase, 83 of 85 rescues persisted. The rescue-informed policy gained 17.20 percentage points over the error-informed control at equal strong calls (paired 95% interval 15.30 to 18.94). This measures persistence for the tested paraphrase on the development cohort.
+- **Confirmatory evaluation.** Selective Internal Confidence fell short of the prespecified three-percentage-point target versus cost-matched probe-only routing on the 512-query test. In a separate post-test comparison, random model preselection achieved higher expected accuracy at the tested cascade costs.
+- **Development diagnostics.** At 0.587 warm seconds/query, free small-model correctness information recovered 16.0% of the gain available to a full hindsight oracle. Knowing which queries the strong model could rescue recovered 96.9%. The tested predictors did not reliably improve accuracy at matched cost.
+- **Privileged cross-prompt diagnostic.** Under one prespecified instruction paraphrase, 83 of 85 rescues persisted. Given original-prompt outcomes, the rescue-informed policy gained 17.20 percentage points over the error-informed control at equal strong-model calls (paired 95% interval 15.30 to 18.94). This measures persistence for the tested paraphrase on the development cohort.
 
 ## Reproduce the paper from saved aggregates
 
@@ -43,7 +43,7 @@ Supplementary analyses: [architecture and timing](deliverables/PREGENERATION_AUD
 
 ## Citation and contributions
 
-[Citation metadata](CITATION.cff) describes a course report. Sushobhan Rai developed the adaptive-IC evaluation pipeline and led the frozen and follow-up analyses. Noah Breidung developed the budget-constrained oracle comparison, collected the separate prefill timing export and produced the presentation video.
+[Citation metadata](CITATION.cff) describes a course report. Sushobhan Rai developed the adaptive-IC evaluation pipeline and led the confirmatory and follow-up analyses. Noah Breidung developed the budget-constrained oracle comparison, collected the prefill timings and produced the presentation video.
 
 ```bibtex
 @techreport{rai2026confidence,

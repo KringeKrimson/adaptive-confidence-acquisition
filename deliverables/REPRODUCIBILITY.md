@@ -4,9 +4,8 @@
 
 The [six-page report PDF](COMP4901B_report.pdf) and [code ZIP](COMP4901B_code.zip)
 are the course artifacts. References, acknowledgments and contribution text
-start on page seven. The presentation video URL is pending. See the [submission
-notes](SUBMISSION_REVIEW.md) for the video and build instructions. Use
-`--require-video` when building the submission PDF.
+start on page seven. The [presentation video](https://drive.google.com/file/d/13QM05c20-mHG2n8QLq4bzRALiIta80Lr/view?usp=sharing) is linked from the
+PDF. See the [submission notes](SUBMISSION_REVIEW.md) for the build instructions.
 
 [REPORT.tex](REPORT.tex) uses the official ACL named-author option on A4 paper.
 The vendored style and bibliography files match unmodified
@@ -25,7 +24,7 @@ python scripts/build_submission.py --out deliverables/COMP4901B_code.zip
 The reproduction command reads aggregate JSON and writes tables, figures and
 input hashes. Fitting, GPU calls, policy selection and private-cache access are
 outside this workflow. The PDF builder needs pdfLaTeX and BibTeX, and verifies
-the main-page count, back matter and embedded links. The ZIP is whitelist-built
+the main-page count, back matter and the embedded repository and video URLs. The ZIP is whitelist-built
 with per-file hashes. It contains aggregate inputs, prompt implementations,
 configs, code and tests. Private per-query records, credentials, weights, fitted
 checkpoints and dependency source are excluded. The saved per-query fields of
@@ -39,7 +38,7 @@ the operating system or Kaggle image.
 The [longer manuscript](REPORT.md), [earlier group summary](../RESEARCH_SUMMARY.md),
 and standalone supplementary reports retain detailed evidence. The
 [existing slides](COMP4901B_research.pptx) predate the final manuscript.
-Noah's presentation preparation is separate. Older pilot, feasibility,
+Noah Breidung produced the linked presentation video. Older pilot, feasibility,
 viability and experiment commands are preserved in the
 [historical repository README](https://github.com/KringeKrimson/adaptive-confidence-acquisition/blob/7c5f6e9306ff0358ce672f086cea2175d737429b/README.md).
 The [earlier eight-page manuscript and validation](https://github.com/KringeKrimson/adaptive-confidence-acquisition/tree/b405325/deliverables)
@@ -125,7 +124,7 @@ identical-outcome reference. The saved empirical aggregate regenerates the
 python scripts/plot_cross_prompt.py results/cross_prompt/analysis.json --out outputs/cross-prompt-figures
 ```
 
-[Version 2](https://www.kaggle.com/code/sushobhanrai/notebook34fdb56514?scriptVersionId=382277340).
+[Kaggle Version 2, access restricted](https://www.kaggle.com/code/sushobhanrai/notebook34fdb56514?scriptVersionId=382277340).
 
 ## Preservation and local archives
 

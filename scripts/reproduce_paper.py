@@ -84,7 +84,7 @@ def development_figures(figures, headroom, factorized):
 
     names = {"direct": "Direct ridge", "separate": "Rescue − harm",
              "disagreement": "Disagreement × win", "harm_prior": "Rescue + harm prior"}
-    fig, ax = plt.subplots(figsize=(3.28, 2.05), layout="constrained")
+    fig, ax = plt.subplots(figsize=(3.28, 2.28), layout="constrained")
     for j, (arch, label, color, marker) in enumerate((
         ("query_first", "Query-only preselection", "#0072B2", "o"),
         ("answer_first", "Answer-first cascade", "#D55E00", "s"),
@@ -100,7 +100,7 @@ def development_figures(figures, headroom, factorized):
     ax.set(yticks=range(len(names)), yticklabels=names.values(),
            xlabel="Gain vs. same-cost random (pp)", xlim=(-8.8, 5.8))
     ax.invert_yaxis()
-    ax.legend(loc="lower right", frameon=False, fontsize=6.7)
+    fig.legend(loc="outside lower center", ncols=2, frameon=False, fontsize=6.7)
     save(fig, figures, "paper_factorized")
     return assessment["budget_comparisons"]["archived_adaptive_0.4"], adaptive
 

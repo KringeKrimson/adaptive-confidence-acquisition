@@ -1,14 +1,14 @@
 # Course submission notes
 
-**Course due date:** December 20, 2026. Noah Breidung produced the presentation
-video. The PDF displays a placeholder for its pending URL.
+**Course due date:** December 20, 2026. Noah Breidung produced the
+[presentation video](https://drive.google.com/file/d/13QM05c20-mHG2n8QLq4bzRALiIta80Lr/view?usp=sharing).
 
 ## Manuscript structure
 
 | Pages | Contents |
 |---|---|
 | 1 | Research questions and related work |
-| 2–3 | Experimental setup, frozen test and execution-order comparisons |
+| 2–3 | Experimental setup, confirmatory evaluation and execution-order comparisons |
 | 4 | Privileged oracle diagnostics and routing-gain decomposition |
 | 5–6 | Comparative-advantage predictors, cross-prompt transfer and limitations |
 | 7 | References, acknowledgments and contributions |
@@ -20,11 +20,9 @@ order. They illustrate transitions and were chosen after collection. The paper
 adds notes on how these examples were selected. The underlying per-query export
 remains private.
 
-To embed the presentation video, replace the empty
-`\videourl` macro with the verified link and rebuild with
-`python scripts/build_paper.py --require-video --out outputs/paper-build`.
-Verify that the instructor can open the link from the PDF.
-The source is [REPORT.tex](REPORT.tex).
+The [report PDF](COMP4901B_report.pdf) embeds links to the video and the
+repository on page 1. Build from [REPORT.tex](REPORT.tex) with
+`python scripts/build_paper.py --out outputs/paper-build`.
 
 ## Reference repositories
 

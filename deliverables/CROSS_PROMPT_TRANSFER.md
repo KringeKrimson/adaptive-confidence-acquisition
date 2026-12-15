@@ -42,7 +42,7 @@ the frozen cohort, prompt, source hash, model revisions, critical runtime versio
 and saved completion marker. Both model warm-ups reproduced the archived
 predictions and token counts. The remaining runtime differences are recorded
 alongside the [aggregate results](../results/cross_prompt/analysis.json).
-[Kaggle Version 2 logs](https://www.kaggle.com/code/sushobhanrai/notebook34fdb56514/log?scriptVersionId=382277340).
+[Kaggle Version 2 logs, access restricted](https://www.kaggle.com/code/sushobhanrai/notebook34fdb56514/log?scriptVersionId=382277340).
 
 ## Empirical results
 

@@ -51,8 +51,8 @@ python scripts/build_paper.py --out outputs/paper-build
 
 The source is `deliverables/REPORT.tex`, with the official, unchanged ACL style
 used by EMNLP (acl-org/acl-style-files commit
-`d5adc823ff0f80f98c80405ca0ab66c68e684409`). The builder checks for exactly six main pages, bibliography, PDF links and layout warnings.
-Add the real presentation URL and pass --require-video when preparing the final PDF.
+`d5adc823ff0f80f98c80405ca0ab66c68e684409`). The builder checks for exactly six main pages,
+bibliography, both required PDF links and layout warnings.
 Authors: Sushobhan Rai and Noah Breidung.
 
 ## Configurations, prompts and evaluation
