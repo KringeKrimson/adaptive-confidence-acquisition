@@ -34,7 +34,58 @@ The complete 75,394-byte log is saved under `outputs/cross-prompt-kaggle/cross-p
 
 The single retry removes optional torchvision only inside the Kaggle runtime and checks the Qwen2 import in a fresh Python process before it loads weights. Local validation confirmed the import with Transformers 4.46.3 and no torchvision. All 63 tests passed. The cohort, frozen protocol, inference source, pinned model revisions, and runner cells match Version 1 byte for byte. The analysis and both figure exports were also validated on the archived identical-outcome fixture.
 
-Version 2 was accepted by Kaggle on T4 ×2 and was queued at the last check. This leaves the study incomplete pending observed Condition B results. [Kaggle Version 2](https://www.kaggle.com/code/sushobhanrai/notebook34fdb56514?scriptVersionId=382277340).
+Version 2 completed on T4 ×2 in **1,055.7 seconds**. The preserved 359,432-byte
+archive is `outputs/cross-prompt-kaggle/results(9).zip` with SHA-256
+`c07261a7bc4c3535c5ad832bb508d2ba5b03f365389978d82f02d372ece5762d`.
+The analysis verified archive integrity and all 512 Condition B records against
+the frozen cohort, prompt, source hash, model revisions, critical runtime versions,
+and saved completion marker. Both model warm-ups reproduced the archived
+predictions and token counts. The remaining runtime differences are recorded
+alongside the [aggregate results](../results/cross_prompt/analysis.json).
+[Kaggle Version 2 logs](https://www.kaggle.com/code/sushobhanrai/notebook34fdb56514/log?scriptVersionId=382277340).
+
+## Empirical results
+
+**Decision: meaningful persistence under the frozen criterion.** At the same
+allocation of 85 strong-model calls per 256 questions, rescue-informed routing
+achieved 60.16% expected EM versus 42.96% for the error-informed control. The
+difference was **+17.20 percentage points** (paired pointwise 95% interval
+**+15.30 to +18.94 pp**). This exceeded the prespecified +3 pp threshold and
+retained 97.65% of the +17.61 pp identical-outcome reference.
+
+| Condition B policy | Expected strong calls | Warm s/query | Expected EM |
+|---|---:|---:|---:|
+| A rescue-informed | 85.00 | 0.7144 | 60.16% |
+| A error-informed, equal calls | 85.00 | 0.7933 | 42.96% |
+| Random preselection, equal calls | 85.00 | 0.7778 | 38.24% |
+| A error-informed, matched cost | 70.15 | 0.7144 | 40.30% |
+| Random preselection, matched cost | 72.64 | 0.7144 | 36.71% |
+| B hindsight oracle, matched cost | — | 0.7144 | 61.43% |
+
+At the rescue-informed route's cost, its paired gains were +19.86 pp versus
+the error-informed control (95% interval +17.07 to +22.51) and +23.44 pp versus
+random preselection (95% interval +20.39 to +26.15). It recovered **94.84%**
+of the full hindsight oracle's gain over random at that budget (95% interval
+90.63% to 98.18%). Equal-call and matched-cost comparisons answer different
+questions. The fixed-call result is primary.
+
+Of the 85 original rescues, **83 stayed rescues** (97.65%, 95% interval 93.98%
+to 100%) and two became shared failures. No original rescue turned into a
+harm. Signed benefit agreed on 91.80% of questions. Condition B contains
+93 rescues, 92 shared failures, 12 harms, and 59 shared successes. Small-only
+and strong-only EM were 27.73% and 59.38%, respectively. The normalized answers
+changed on 89 small-model and 40 strong-model predictions, so correctness
+could persist even when answer text changed.
+
+![Condition A to B correctness transitions and accuracy–cost frontier](../results/cross_prompt/transfer.png)
+
+The figure reports row percentages for the transition matrix. The vertical line
+marks the realized rescue-informed service cost. [Vector figure](../results/cross_prompt/transfer.pdf).
+
+The gains quantify stability across one instruction paraphrase on a development
+cohort. The A-informed policies receive paired outcomes for free, so this
+experiment leaves open how much of that gain a deployable router could achieve.
+Transfer to other prompts, datasets, or model pairs also remains open.
 
 ## Reproduction
 

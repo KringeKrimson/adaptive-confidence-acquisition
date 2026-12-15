@@ -40,12 +40,11 @@ disclosure requirements before submission.
   preselection, with a paired pointwise 95% interval of −2.28 to +4.70.
   No candidate met the prespecified development gate.
   [Factorized experiment](deliverables/FACTORIZED_ADVANTAGE.md).
-- **Pending.** The frozen cross-prompt experiment uses the same 256-question
-  development holdback and changes only the system instruction. Version 1
-  failed during dependency setup before collecting predictions. The
-  dependency-only Version 2 retry was queued at the last verified check.
-  Empirical transfer results are pending.
-  [Cross-prompt protocol and execution record](deliverables/CROSS_PROMPT_TRANSFER.md).
+- **Completed, development diagnostic.** Under one frozen instruction
+  paraphrase, 83 of 85 original rescues persisted. The privileged rescue-informed
+  policy gained +17.20 percentage points over the error-informed control at
+  the same 85 strong calls (paired 95% interval +15.30 to +18.94).
+  [Cross-prompt report and execution record](deliverables/CROSS_PROMPT_TRANSFER.md).
 
 These standalone reports preserve their evidence status separately from the
 original confirmatory result and the post-test preselection analysis. The

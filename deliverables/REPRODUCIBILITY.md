@@ -67,7 +67,7 @@ standalone architecture audit remain historical records, not competing reports.
 | Pre-generation development audit, `ffe94cf` | `pregeneration_protocol.json`, `pregeneration_selected.json`, `pregeneration_audit.json`, `pregeneration_diagnostics.json`, `pregeneration_provenance.json` | `src/aca/pregeneration.py`, `scripts/report_pregeneration_audit.py`; `outputs/pregeneration-audit/` and original development cache `outputs/kaggle-qwen15-v6/outputs/qwen15screen/` |
 | Information headroom and routing-gain decomposition, retrospective | [`information_headroom/analysis.json`](../results/information_headroom/analysis.json) | `scripts/analyze_information_headroom.py`, original 128 calibration and 128 assessment records |
 | Factorized benefit prediction, retrospective development STOP | [`factorized_advantage/`](../results/factorized_advantage/) | `scripts/analyze_factorized_advantage.py`, 512/256/256 split of the 1,024 historically used fitting queries |
-| Cross-prompt transfer, pending | [`cross_prompt/protocol.json`](../results/cross_prompt/protocol.json), [`archive_validation.json`](../results/cross_prompt/archive_validation.json) | `scripts/build_cross_prompt_notebook.py`, `kaggle/cross_prompt_runner.py`, `scripts/analyze_cross_prompt.py` |
+| Cross-prompt transfer, completed development diagnostic | [`cross_prompt/protocol.json`](../results/cross_prompt/protocol.json), [`archive_validation.json`](../results/cross_prompt/archive_validation.json), [`analysis.json`](../results/cross_prompt/analysis.json) | `scripts/build_cross_prompt_notebook.py`, `kaggle/cross_prompt_runner.py`, `scripts/analyze_cross_prompt.py` |
 
 Training/calibration/assessment are 1,024/128/128 official-training questions.
 The original 512-question test was evaluated once under its frozen protocol, then
@@ -126,9 +126,17 @@ Version 1 stopped during a PyTorch/torchvision CUDA import mismatch before
 producing Condition B checkpoints. The builder removes optional torchvision
 inside the Kaggle runtime and checks the Qwen2 import in a fresh process. The
 pinned inference package versions remain part of the compatibility check.
-Version 2 was queued at the last verified check. Its empirical analysis requires
-a complete, checksum-bound Condition B export. The 17.61-point value in the
-archive validation assumes identical outcomes and is an analytical reference.
+Version 2 completed on T4 ×2, and all 256 paired Condition B outcomes passed
+the checksum and manifest validation. The empirical transfer gain was +17.20
+percentage points at equal strong calls, meeting the frozen criterion for
+meaningful persistence. The 17.61-point archive validation value remains the
+identical-outcome reference. The saved empirical aggregate regenerates the
+[transfer figure](../results/cross_prompt/transfer.pdf) with:
+
+```bash
+python scripts/plot_cross_prompt.py results/cross_prompt/analysis.json --out outputs/cross-prompt-figures
+```
+
 [Version 2](https://www.kaggle.com/code/sushobhanrai/notebook34fdb56514?scriptVersionId=382277340).
 
 ## Preservation and local archives
