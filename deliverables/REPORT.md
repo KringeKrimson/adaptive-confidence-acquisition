@@ -1,16 +1,10 @@
 # Adaptive Confidence Acquisition for Cost-Aware LLM Routing
 
 > This longer synthesis documents the earlier study and timing review. The
-> current six-page course draft and final cross-prompt results are in
-> [REPORT.tex](REPORT.tex) and [CROSS_PROMPT_TRANSFER.md](CROSS_PROMPT_TRANSFER.md).
+> current six-page course report is available as a [PDF](COMP4901B_report.pdf)
+> and [LaTeX source](REPORT.tex). See the standalone [cross-prompt results](CROSS_PROMPT_TRANSFER.md).
 
 **COMP4901B research project · Consolidated manuscript · 9 November 2026**
-
-**Course submission, 22 November 2026:** the shortened conference paper is the
-[EMNLP/ACL-style PDF](COMP4901B_report.pdf), with [LaTeX source](REPORT.tex).
-It has eight main-text pages, plus references and appendices. This Markdown file
-retains the full consolidated evidence manuscript; frozen numerical records are
-unchanged.
 
 **Authors:** Sushobhan Rai and Noah Breidung, The Hong Kong University of Science and Technology
 

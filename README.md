@@ -2,11 +2,11 @@
 
 **Sushobhan Rai and Noah Breidung** · HKUST COMP4901B, Fall 2026
 
-Course research project. Six-page manuscript draft for author review.
+Course research project with a six-page manuscript.
 
-[Manuscript PDF](deliverables/COMP4901B_report.pdf) · [LaTeX source](deliverables/REPORT.tex) · [Code ZIP](deliverables/COMP4901B_code.zip) · [Existing slides](deliverables/COMP4901B_research.pptx) · [Submission review](deliverables/SUBMISSION_REVIEW.md)
+[Manuscript PDF](deliverables/COMP4901B_report.pdf) · [LaTeX source](deliverables/REPORT.tex) · [Code ZIP](deliverables/COMP4901B_code.zip) · [Existing slides](deliverables/COMP4901B_research.pptx) · [Submission notes](deliverables/SUBMISSION_REVIEW.md)
 
-**Presentation video:** link pending. Noah's presentation materials remain separate.
+**Presentation video:** link pending.
 
 ## Research overview
 
@@ -43,7 +43,7 @@ Supplementary analyses: [architecture and timing](deliverables/PREGENERATION_AUD
 
 ## Citation and contributions
 
-[Citation metadata](CITATION.cff) describes a course report. The draft contribution statement credits Sushobhan Rai with the adaptive-IC evaluation pipeline, frozen evaluation and subsequent analyses. It credits Noah Breidung with the budget-constrained oracle, the separate prefill timing export and preparation of the presentation. Both authors are reviewing the final wording.
+[Citation metadata](CITATION.cff) describes a course report. Sushobhan Rai developed the adaptive-IC evaluation pipeline and led the frozen and follow-up analyses. Noah Breidung developed the budget-constrained oracle comparison, collected the separate prefill timing export and produced the presentation video.
 
 ```bibtex
 @techreport{rai2026confidence,

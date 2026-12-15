@@ -1,18 +1,17 @@
-# Six-page manuscript review
+# Course submission notes
 
-**Course due date:** December 20, 2026. **Status:** author-review draft. The
-presentation video URL is pending. The PDF displays a placeholder. Both
-authors should review and personalize the draft before submission.
+**Course due date:** December 20, 2026. Noah Breidung produced the presentation
+video. The PDF displays a placeholder for its pending URL.
 
-## Author-led revision plan
+## Manuscript structure
 
-| Main-text space | Material to review |
+| Pages | Contents |
 |---|---|
-| Page 1 | Verify the title, framing, overview and relation to prior work. Keep the original confirmatory question distinct from the later headroom question. |
-| Pages 2–3 | Check scope, partitions, execution order, definitions and the frozen test contrast. Retain the cost-matched cheap-policy baseline distinction. |
-| Page 4 | Review the oracle and decomposition result. Validate that the information is privileged, the cap and cohort are specified, and the timing run is kept separate. |
-| Pages 5–6 | Review the negative comparison of learned benefit predictors and the privileged cross-prompt result. Check the two examples and the limits of generalization. |
-| Back matter | Confirm author names, HKUST course affiliation, acknowledgment, contributions and what to disclose about AI assistance. |
+| 1 | Research questions and related work |
+| 2–3 | Experimental setup, frozen test and execution-order comparisons |
+| 4 | Privileged oracle diagnostics and routing-gain decomposition |
+| 5–6 | Comparative-advantage predictors, cross-prompt transfer and limitations |
+| 7 | References, acknowledgments and contributions |
 
 The earlier [long manuscript](REPORT.md) remains available for context and
 derivations. The paper examples are paraphrased questions with short recorded
@@ -21,15 +20,11 @@ order. They illustrate transitions and were chosen after collection. The paper
 adds notes on how these examples were selected. The underlying per-query export
 remains private.
 
-Before approval, the authors should check the substantive claims about
-expected versus hard budgets, the measured timing limitations on Noah's run,
-and the exact scope of cross-prompt persistence. Noah's presentation is being
-prepared separately. Confirm his final contribution wording and use the actual
-shared presentation link. In [REPORT.tex](REPORT.tex), replace the empty
+To embed the presentation video, replace the empty
 `\videourl` macro with the verified link and rebuild with
 `python scripts/build_paper.py --require-video --out outputs/paper-build`.
-Confirm the instructor can open the link, then approve the PDF and code ZIP
-for the submission snapshot. Tagging is reserved for that approved snapshot.
+Verify that the instructor can open the link from the PDF.
+The source is [REPORT.tex](REPORT.tex).
 
 ## Reference repositories
 
@@ -40,9 +35,9 @@ for the submission snapshot. Tagging is reserved for that approved snapshot.
 
 ## Licensing and data availability
 
-The project itself has no agreed license file. Apache-2.0 for original code
-is a candidate for both authors to review. It does not automatically apply to
-the paper, data, models or vendored files. The hosted ACL template lists CC BY
+The project itself has no agreed license file. Apache-2.0 is a proposed license
+for original code. The paper, data, models and vendored files have separate
+terms. The hosted ACL template lists CC BY
 4.0 and links the official style sources. The exact style files in the
 repository were compared with unmodified upstream copies at
 `d5adc823ff0f80f98c80405ca0ab66c68e684409`. The two Qwen model cards specify

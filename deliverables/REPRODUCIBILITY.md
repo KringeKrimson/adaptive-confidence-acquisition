@@ -1,12 +1,12 @@
 # Reproducing the completed COMP4901B study
 
-## Current course draft
+## Course artifacts
 
 The [six-page report PDF](COMP4901B_report.pdf) and [code ZIP](COMP4901B_code.zip)
 are the course artifacts. References, acknowledgments and contribution text
-start on page seven. The submission still needs both authors' review and an
-accessible video URL. The [review plan](SUBMISSION_REVIEW.md) lists the remaining
-decisions. Use `--require-video` for the build that will be submitted.
+start on page seven. The presentation video URL is pending. See the [submission
+notes](SUBMISSION_REVIEW.md) for the video and build instructions. Use
+`--require-video` when building the submission PDF.
 
 [REPORT.tex](REPORT.tex) uses the official ACL named-author option on A4 paper.
 The vendored style and bibliography files match unmodified
