@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "To cite this project, use the preferred course report citation."
+type: software
+title: "When Is Confidence Worth Its Cost? Decomposing Oracle Headroom in LLM Routing"
+authors:
+  - family-names: Rai
+    given-names: Sushobhan
+    affiliation: The Hong Kong University of Science and Technology
+  - family-names: Breidung
+    given-names: Noah
+    affiliation: The Hong Kong University of Science and Technology
+repository-code: https://github.com/KringeKrimson/adaptive-confidence-acquisition
+preferred-citation:
+  type: report
+  title: "When Is Confidence Worth Its Cost? Decomposing Oracle Headroom in LLM Routing"
+  authors:
+    - family-names: Rai
+      given-names: Sushobhan
+      affiliation: The Hong Kong University of Science and Technology
+    - family-names: Breidung
+      given-names: Noah
+      affiliation: The Hong Kong University of Science and Technology
+  institution:
+    name: The Hong Kong University of Science and Technology
+  year: 2026
+  notes: COMP4901B course research report, Fall 2026.
+  url: https://github.com/KringeKrimson/adaptive-confidence-acquisition

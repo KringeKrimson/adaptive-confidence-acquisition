@@ -1,0 +1,41 @@
+{
+  "source_commit": "495e8d15470c4e2691fa258c8509571d39e96da0",
+  "source_pr": "https://github.com/KringeKrimson/adaptive-confidence-acquisition/pull/2",
+  "source_sha256": {
+    "report.json": "34f3bc2d17f18a2d296bb8351a7e2e0c58ba8d016161ac88391bafc3aa28ca48",
+    "measurements.csv": "523bc2ec12838fe9f334cfb5feb90bc771680f6f37ed2e2a4669a8520b4cdb79"
+  },
+  "scope": "Separate development timing export. CPU replay verified; measurement boundaries and decoder/KV parity unverified.",
+  "same_decisions": {
+    "policy": "calibration-frozen prefill plan at the primary budget",
+    "used_archived_threshold_fallback": false,
+    "exact_match_in_both_paths": 0.3854016823117503,
+    "strong_probability_in_both_paths": 0.0782598591942472,
+    "prefill_mean_seconds": 0.5478405475462805,
+    "answer_first_mean_seconds": 0.5641338156364758,
+    "seconds_saved_per_query": 0.016293268090195198,
+    "relative_service_time_saved": 0.028881920634047712,
+    "seconds_saved_per_query_paired_95_ci": [
+      0.007744272024496319,
+      0.026166402518784666
+    ]
+  },
+  "assessment_prefill": {
+    "mean_seconds": 0.5478405475462805,
+    "exact_match": 0.3854016823117503,
+    "strong_probability": 0.0782598591942472,
+    "cost_matched_random_direct": {
+      "feasible": true,
+      "mean_seconds": 0.5478405475462805,
+      "strong_probability": 0.13116032985243767,
+      "exact_match": 0.3938294420012764,
+      "router_minus_random_exact_match": -0.008427759689526082,
+      "bootstrap_draws_cost_matched": 10000,
+      "bootstrap_draws_total": 10000,
+      "router_minus_random_paired_95_ci": [
+        -0.04160603323401871,
+        0.02299901447787078
+      ]
+    }
+  }
+}

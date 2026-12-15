@@ -10,10 +10,13 @@ import sys
 
 from pypdf import PdfReader
 
+REPOSITORY_URL = "https://github.com/KringeKrimson/adaptive-confidence-acquisition"
+VIDEO_PENDING = "[PENDING:"
+
 REPO=Path(__file__).resolve().parents[1]
 
 
-def build(out, pdf=None):
+def build(out, pdf=None, require_video=False):
     out=Path(out).resolve();out.mkdir(parents=True,exist_ok=True)
     source=REPO/'deliverables'
     pdflatex=shutil.which('pdflatex');bibtex=shutil.which('bibtex')
@@ -39,10 +42,29 @@ def build(out, pdf=None):
         raise RuntimeError('Resolve overfull boxes before delivery; see the TeX log')
     result=out/'COMP4901B_report.pdf';reader=PdfReader(result)
     text=[p.extract_text() or '' for p in reader.pages]
-    references=next(i for i,t in enumerate(text) if 'References' in [line.strip() for line in t.splitlines()])
-    if not 6<=references<=8:
-        raise RuntimeError(f'Main text is {references} pages; course requires 6--8 excluding references/appendices')
+    references=next((i for i,t in enumerate(text) if 'References' in [line.strip() for line in t.splitlines()]), -1)
+    if references != 6:
+        raise RuntimeError(f'References start on page {references+1}; the course requires exactly six main pages')
+    if 'Acknowledgments and Author' not in ' '.join(text[references:]):
+        raise RuntimeError('Acknowledgments and author contributions must appear after the main text')
+    if re.search(r'\\appendix\b', (source/'REPORT.tex').read_text()):
+        raise RuntimeError('Keep supplementary appendices in the repository')
+    uris = []
+    for annotation in reader.pages[0].get('/Annots', []):
+        target = annotation.get_object().get('/A', {}).get('/URI')
+        if target:
+            uris.append(str(target))
+    if REPOSITORY_URL not in uris:
+        raise RuntimeError('First page is missing the embedded GitHub URL')
+    video_pending = VIDEO_PENDING in text[0]
+    video_urls = [uri for uri in uris if uri.startswith(('https://','http://'))
+                  and not uri.startswith(REPOSITORY_URL)]
+    if not video_pending and len(set(video_urls)) != 1:
+        raise RuntimeError('Embed one presentation video URL on the first page')
+    if video_pending and require_video:
+        raise RuntimeError('The PDF still has the presentation video placeholder')
     receipt=dict(total_pages=len(text),main_pages=references,references_start_page=references+1,
+                 github_url=REPOSITORY_URL,video_url=video_urls[0] if not video_pending else None,
                  saved_results_only=True,new_research_inference=False)
     (out/'validation.json').write_text(json.dumps(receipt,indent=2)+'\n')
     if pdf:
@@ -56,4 +78,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out',default='outputs/paper-build')
     parser.add_argument('--pdf',help='Optional final PDF destination')
-    args=parser.parse_args();build(args.out,args.pdf)
+    parser.add_argument('--require-video', action='store_true', help='Reject the draft video placeholder')
+    args=parser.parse_args();build(args.out,args.pdf,args.require_video)

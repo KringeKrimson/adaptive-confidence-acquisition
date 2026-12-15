@@ -1,5 +1,9 @@
 # Adaptive Confidence Acquisition for Cost-Aware LLM Routing
 
+> This longer synthesis documents the earlier study and timing review. The
+> current six-page course draft and final cross-prompt results are in
+> [REPORT.tex](REPORT.tex) and [CROSS_PROMPT_TRANSFER.md](CROSS_PROMPT_TRANSFER.md).
+
 **COMP4901B research project · Consolidated manuscript · 9 November 2026**
 
 **Course submission, 22 November 2026:** the shortened conference paper is the

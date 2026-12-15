@@ -1,15 +1,18 @@
 # Reproducing the completed COMP4901B study
 
-## Course submission, 22 November 2026
+## Current course draft
 
-Submit [COMP4901B_report.pdf](COMP4901B_report.pdf) and
-[COMP4901B_code.zip](COMP4901B_code.zip). The PDF has eight main pages, one page of
-references and two appendix pages. [REPORT.tex](REPORT.tex) is the typesetting
-source; the older Markdown manuscript below remains the detailed evidence record.
-The official ACL style used by EMNLP is included unchanged from
-[`acl-org/acl-style-files`, commit d5adc823](https://github.com/acl-org/acl-style-files/tree/d5adc823ff0f80f98c80405ca0ab66c68e684409).
-The official style was approved for this report. The author block lists
-Sushobhan Rai and Noah Breidung with the existing HKUST affiliation.
+The [six-page report PDF](COMP4901B_report.pdf) and [code ZIP](COMP4901B_code.zip)
+are the course artifacts. References, acknowledgments and contribution text
+start on page seven. The submission still needs both authors' review and an
+accessible video URL. The [review plan](SUBMISSION_REVIEW.md) lists the remaining
+decisions. Use `--require-video` for the build that will be submitted.
+
+[REPORT.tex](REPORT.tex) uses the official ACL named-author option on A4 paper.
+The vendored style and bibliography files match unmodified
+[upstream commit d5adc823](https://github.com/acl-org/acl-style-files/tree/d5adc823ff0f80f98c80405ca0ab66c68e684409).
+The instructor's [Overleaf template](https://www.overleaf.com/latex/templates/association-for-computational-linguistics-acl-conference/jvxskxpnznfj)
+links that ACL project. The compiled report matches its sample's A4 page size.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -19,43 +22,28 @@ python scripts/build_paper.py --out outputs/paper-build
 python scripts/build_submission.py --out deliverables/COMP4901B_code.zip
 ```
 
-The first script reads only tracked aggregate JSON, reproduces principal tables
-and three paper figure pairs, and copies saved intervals unchanged. It does not
-fit, bootstrap, select policies or access raw query caches. The PDF builder needs
-pdfLaTeX/BibTeX and checks the main-page limit and typesetting errors. It uses no
-proprietary presentation runtime. The `paper_figures/` variants improve label
-legibility; all six earlier figure pairs and original evaluations remain intact.
-
-The ZIP is built from an explicit whitelist with a per-file hash manifest. It
-omits raw data, per-query records/features/times, credentials, LLM weights, fitted
-probe/ridge checkpoints, dependency source and unrelated assignments. Its copies
-of `benefit_development.json` omit the two per-query prediction/timing fields;
-the repository original and all aggregate values/intervals are unchanged. Original
-policy thresholds and runtime settings are exported separately under
-`configurations/`, without fitted coefficients. This code-only archive therefore
-cannot perform full historical per-query replay without separately controlled
-caches and fitted method artifacts. It can regenerate the reported aggregate
-tables/figures immediately, and includes collection/evaluation code for independent
-work. Its README documents the Git snapshot requirement for the Kaggle generator.
-
-`requirements.txt` pins direct/critical CPU analysis and test dependencies;
-`requirements-gpu.txt` adds the historical CUDA build and quantization package.
-Neither is a full operating-system/Kaggle-image lock. No new research experiment
-was conducted while preparing these submission files.
-
-Submission validation used a separately extracted ZIP and fresh CPU environment:
-pinned installation, `pip check`, all 47 offline tests, aggregate table/figure
-regeneration and PDF compilation passed. The rebuilt PDF has identical extracted
-text on all 11 pages. Archive hashes/exclusions and a redacted Gitleaks scan passed;
-no credential candidates were detected. The original scientific files and six
-legacy figure pairs retain their recorded hashes.
+The reproduction command reads aggregate JSON and writes tables, figures and
+input hashes. Fitting, GPU calls, policy selection and private-cache access are
+outside this workflow. The PDF builder needs pdfLaTeX and BibTeX, and verifies
+the main-page count, back matter and embedded links. The ZIP is whitelist-built
+with per-file hashes. It contains aggregate inputs, prompt implementations,
+configs, code and tests. Private per-query records, credentials, weights, fitted
+checkpoints and dependency source are excluded. The saved per-query fields of
+`benefit_development.json` are removed from the ZIP copy. Repository results and
+intervals are preserved. `requirements.txt` pins critical CPU dependencies.
+`requirements-gpu.txt` records historical CUDA packages and does not freeze
+the operating system or Kaggle image.
 
 ## Existing research records
 
-[REPORT.md](REPORT.md) is the consolidated manuscript.
-[COMP4901B_research.pptx](COMP4901B_research.pptx) is its 12-slide presentation.
-The [figures](figures/) contain six PNG/PDF pairs. Earlier summaries and the
-standalone architecture audit remain historical records, not competing reports.
+The [longer manuscript](REPORT.md), [earlier group summary](../RESEARCH_SUMMARY.md),
+and standalone supplementary reports retain detailed evidence. The
+[existing slides](COMP4901B_research.pptx) predate the final manuscript.
+Noah's presentation preparation is separate. Older pilot, feasibility,
+viability and experiment commands are preserved in the
+[historical repository README](https://github.com/KringeKrimson/adaptive-confidence-acquisition/blob/7c5f6e9306ff0358ce672f086cea2175d737429b/README.md).
+The [earlier eight-page manuscript and validation](https://github.com/KringeKrimson/adaptive-confidence-acquisition/tree/b405325/deliverables)
+remain in Git history.
 
 ## Evidence and evaluation structure
 
@@ -195,7 +183,7 @@ and selective-IC sensitivity analysis retain their original inputs.
   If it excludes probe time, adding the exported probe time changes the mean
   paired saving from 16.29 to 16.93 ms/query.
 
-The PR's CSV matches all 256 archived IDs, scores and correctness labels.
+The [saved timing summary](../results/prefill_timing_review.json) records the verified aggregate and the two exact PR artifact hashes. The PR's CSV matches all 256 archived IDs, scores and correctness labels.
 Verifying those fields establishes replay alignment. The collection notebook,
 versioned Kaggle link, runtime/model manifest, timing boundaries and decoder/KV
 parity checks are still needed to verify the measurement itself. The export uses
@@ -205,7 +193,7 @@ available. PR #2 awaits these collection details. The ZIP excludes the raw CSV.
 
 ## Collaborator setup and Kaggle execution
 
-Use the [README setup](../README.md#collaborator-setup) for a fresh CPU environment.
+Use the [README setup](../README.md#reproduce-the-paper-from-saved-aggregates) for a fresh CPU environment.
 Python 3.11 was tested; the GPU extra is for a supported CUDA/Linux environment,
 not the Mac CPU audit. Dependencies are declared in `pyproject.toml`; some versions
 float, so a successful install is not an exact historical inference environment.

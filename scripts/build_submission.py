@@ -7,7 +7,7 @@ import subprocess
 import zipfile
 
 REPO=Path(__file__).resolve().parents[1]
-README='''# COMP4901B: Adaptive Confidence Acquisition
+README='''# COMP4901B: When Is Confidence Worth Its Cost?
 
 This is the clean code companion to the separately submitted conference-format PDF.
 It contains no API keys, raw questions/predictions, private caches, LLM weights,
@@ -27,7 +27,7 @@ HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 OMP_NUM_THREADS=1 python -m pytest -q
 python scripts/reproduce_paper.py --out outputs/paper-reproduction
 ```
 
-The last command recreates all three paper figure pairs and the principal tables
+The last command recreates the paper figures and the principal tables
 from saved aggregate JSON. It copies the frozen intervals, without refitting,
 bootstrap resampling, method selection or GPU calls. Inspect `tables.md` and
 `provenance.json` in that output. This verifies the reported summaries, not an
@@ -51,8 +51,9 @@ python scripts/build_paper.py --out outputs/paper-build
 
 The source is `deliverables/REPORT.tex`, with the official, unchanged ACL style
 used by EMNLP (acl-org/acl-style-files commit
-`d5adc823ff0f80f98c80405ca0ab66c68e684409`). The builder checks for 6--8 main pages, unresolved citations and
-overfull boxes. Authors: Sushobhan Rai and Noah Breidung.
+`d5adc823ff0f80f98c80405ca0ab66c68e684409`). The builder checks for exactly six main pages, bibliography, PDF links and layout warnings.
+Add the real presentation URL and pass --require-video when preparing the final PDF.
+Authors: Sushobhan Rai and Noah Breidung.
 
 ## Configurations, prompts and evaluation
 
@@ -61,13 +62,13 @@ overfull boxes. Authors: Sushobhan Rai and Noah Breidung.
 `configurations/benefit_routing.json` gives development-selected regularization and
 thresholds without fitted coefficients. `results/*protocol.json` defines costs,
 matching, seeds, practical-effect rules and uncertainty. Exact QA/IC prompts live
-in `src/aca/models.py` and `src/aca/ic.py` and are printed in the PDF appendix.
+in `src/aca/models.py` and `src/aca/ic.py` and are printed in the frozen protocol records.
 `confirmatory.py`, `exploratory_mixture.py`, `benefit.py` and `pregeneration.py`
 contain the evaluation code; `routing.py` implements actions and cost replay.
 
 The original confirmation is negative. The independent model-preselection result
-is post-test exploratory. Both later studies are development-only; the reserved
-fresh test is unused. Do not treat the unselected IC=.5 illustration as a new
+is post-test exploratory. The headroom, factorized and cross-prompt analyses are development diagnostics.
+The reserved fresh test is unused. Do not treat the unselected IC=.5 illustration as a new
 confirmatory operating point.
 
 ## Optional new GPU work, not needed to reproduce saved tables
@@ -117,20 +118,24 @@ def build(destination):
     def include(path):
         data=(REPO/path).read_bytes();files[path]=data
         origins[path]=hashlib.sha256(data).hexdigest()
-    for path in ['.gitignore','pyproject.toml','requirements.txt','requirements-gpu.txt',
+    for path in ['.gitignore','CITATION.cff','pyproject.toml','requirements.txt','requirements-gpu.txt',
                  'deliverables/REPORT.tex','deliverables/references.bib','deliverables/acl.sty',
                  'deliverables/acl_natbib.bst']:
         include(path)
     for directory,pattern in [('src','*.py'),('tests','*.py'),('kaggle','*.py'),('scripts','*.py')]:
         for p in sorted((REPO/directory).rglob(pattern)):
             if '__pycache__' not in p.parts:include(p.relative_to(REPO).as_posix())
-    for p in sorted((REPO/'deliverables/paper_figures').glob('*.pdf')):
-        include(p.relative_to(REPO).as_posix())
+    for name in ('paper_architecture', 'paper_information', 'paper_factorized'):
+        include(f'deliverables/paper_figures/{name}.pdf')
+    include('results/cross_prompt/transfer.pdf')
     result_names=['qwen15_confirmatory','qwen15_exploratory_mixture','benefit_development',
                   'benefit_diagnostics','pregeneration_audit','pregeneration_diagnostics',
                   'confirmatory_protocol','benefit_protocol','pregeneration_protocol',
                   'qwen15_confirmatory_provenance','benefit_provenance','pregeneration_provenance',
-                  'qwen15_development']
+                  'qwen15_development','prefill_timing_review','information_headroom/analysis',
+                  'factorized_advantage/analysis','factorized_advantage/protocol',
+                  'factorized_advantage/calibration_freeze','cross_prompt/analysis',
+                  'cross_prompt/protocol','cross_prompt/archive_validation']
     omissions={}
     for name in result_names:
         path=f'results/{name}.json';data=(REPO/path).read_bytes();d=json.loads(data)
@@ -177,7 +182,7 @@ def build(destination):
     destination=Path(destination);destination.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(destination,'w',zipfile.ZIP_DEFLATED) as z:
         for name,data in sorted(files.items()):
-            info=zipfile.ZipInfo('COMP4901B_code/'+name,date_time=(2026,11,22,0,0,0))
+            info=zipfile.ZipInfo('COMP4901B_code/'+name,date_time=(2026,12,15,0,0,0))
             info.external_attr=0o100644<<16
             z.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED)
     print(f'Clean code archive: {destination}; {len(files)} files; {destination.stat().st_size} bytes')

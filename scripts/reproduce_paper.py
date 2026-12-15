@@ -27,6 +27,83 @@ def save(fig, directory, name):
     plt.close(fig)
 
 
+
+def development_figures(figures, headroom, factorized):
+    from matplotlib.patches import FancyBboxPatch
+
+    fig, ax = plt.subplots(figsize=(3.25, 1.65))
+    ax.set(xlim=(0, 1), ylim=(0, 1))
+    ax.set_axis_off()
+    for x, y, label in [
+        (.50, .88, "Query → small QA + probe"),
+        (.25, .57, "Clear: use cheap score"),
+        (.75, .57, "Ambiguous: acquire IC"),
+        (.50, .21, "Accept small answer or run strong")
+    ]:
+        width = .76 if y in (.88, .21) else .46
+        ax.add_patch(FancyBboxPatch((x-width/2, y-.09), width, .18,
+                     boxstyle="round,pad=0.01", linewidth=.7, edgecolor="#506879",
+                     facecolor="#e8f3f8" if x <= .5 else "#fff0e7"))
+        ax.text(x, y, label, ha="center", va="center", fontsize=8)
+    for x in (.25, .75):
+        ax.annotate("", (x, .67), (.50, .78), arrowprops={"arrowstyle": "->"})
+        ax.annotate("", (.50, .31), (x, .47), arrowprops={"arrowstyle": "->"})
+    fig.subplots_adjust(left=.01, right=.99, top=.99, bottom=.02)
+    save(fig, figures, "paper_architecture")
+
+    assessment = headroom["frontiers"]["assessment"]["conditional"]
+    point = assessment["budget_comparisons"]["archived_adaptive_0.4"]
+    adaptive = next(p for p in headroom["frozen_routes"]["assessment"]
+                    if p["kind"] == "adaptive" and p["penalty"] == .4)["decomposition"]
+    fig, (left, right) = plt.subplots(1, 2, figsize=(7.1, 2.85), layout="constrained")
+    labels = {"full": "Full oracle", "rescue": "Rescue", "disagreement": "Disagreement",
+              "strong": "Strong correctness", "small": "Small correctness", "random": "Random"}
+    for (name, label), color, line in zip(labels.items(), ("#172f47", "#0072B2", "#009E73", "#A44B86",
+                                                           "#D55E00", "#6D6D6D"),
+                                       ("-", "--", "-.", ":", "--", "-.")):
+        c = assessment["curves"][name]
+        end = assessment["curves"]["random"]["cost"][-1]
+        left.plot([*c["cost"], end], 100*np.r_[c["accuracy"], c["accuracy"][-1]],
+                  label=label, color=color, ls=line, linewidth=1.5)
+    left.axvline(point["budget"], color="#777777", linestyle=":", linewidth=.8)
+    left.set(title="(a) Free-information frontiers", xlabel="Budget (warm s/query)", ylabel="Exact match (%)")
+    left.legend(loc="lower right", frameon=False, fontsize=6.9)
+    terms = adaptive["terms"]
+    order = ["targeting", "selected_query_cost", "duplicated_inference", "probe_overhead", "ic_overhead"]
+    values = np.array([terms[k] for k in order]) * 100
+    ticks = ["Targeting", "Selected increment", "Duplicate small QA", "CPU probe", "IC acquisition"]
+    right.barh(ticks, values, color=np.where(values >= 0, "#0072B2", "#D55E00"))
+    right.axvline(0, color="#555555", linewidth=.75)
+    for i, v in enumerate(values):
+        right.text(v + (.035 if v >= 0 else -.035), i, f"{v:+.3f}", va="center",
+                   ha="left" if v >= 0 else "right", fontsize=7)
+    right.set(title=f"(b) Adaptive gain: {adaptive['exact_gain']*100:+.2f} pp",
+              xlabel="Contribution vs. matched random (pp)", xlim=(-1.27, 1.4))
+    right.invert_yaxis()
+    save(fig, figures, "paper_information")
+
+    names = {"direct": "Direct ridge", "separate": "Rescue − harm",
+             "disagreement": "Disagreement × win", "harm_prior": "Rescue + harm prior"}
+    fig, ax = plt.subplots(figsize=(3.28, 2.05), layout="constrained")
+    for j, (arch, label, color, marker) in enumerate((
+        ("query_first", "Query-only preselection", "#0072B2", "o"),
+        ("answer_first", "Answer-first cascade", "#D55E00", "s"),
+    )):
+        budgets = factorized["architecture"][arch]["budget"]
+        for i, name in enumerate(names):
+            point = next(row for row in budgets[name] if row["budget_fraction"] == .5)
+            v = point["gain_vs_random"]*100
+            lo, hi = np.array(point["random_pointwise_95"])*100
+            ax.errorbar(v, i+(.14 if j else -.14), xerr=[[v-lo], [hi-v]], marker=marker,
+                        color=color, ms=3.5, capsize=2, linewidth=1, label=label if i == 0 else None)
+    ax.axvline(0, color="#777777", linewidth=.8, linestyle="--")
+    ax.set(yticks=range(len(names)), yticklabels=names.values(),
+           xlabel="Gain vs. same-cost random (pp)", xlim=(-8.8, 5.8))
+    ax.invert_yaxis()
+    ax.legend(loc="lower right", frameon=False, fontsize=6.7)
+    save(fig, figures, "paper_factorized")
+    return assessment["budget_comparisons"]["archived_adaptive_0.4"], adaptive
+
 def reproduce(out):
     out = Path(out).resolve()
     if out == REPO or out == REPO / 'results' or REPO / 'results' in out.parents:
@@ -39,6 +116,13 @@ def reproduce(out):
     benefit = read('benefit_development')
     audit = read('pregeneration_audit')
     diag = read('pregeneration_diagnostics')
+    headroom = read('information_headroom/analysis')
+    factorized = read('factorized_advantage/analysis')
+    transfer = read('cross_prompt/analysis')
+    prefill_review = read('prefill_timing_review')
+    assert not factorized['gate_passes']
+    assert transfer['decision'] == 'meaningful_persistence'
+
     rows = {r['id']: r for r in original['results']}
     # Validate scope and accounting; do not recalculate any inferential statistic.
     assert original['n_test'] == 512 and not original['meaningful_support']
@@ -142,6 +226,10 @@ def reproduce(out):
         ax.legend(loc='lower right', frameon=False, fontsize=7)
     save(fig, figures, 'paper_pregeneration')
 
+    from plot_cross_prompt import render as render_transfer
+    headpoint, adaptive = development_figures(figures, headroom, factorized)
+    render_transfer(transfer, figures)
+
     lines = ['# Paper tables reproduced from saved aggregates', '',
              'No fitting, inference, threshold search, bootstrap rerun or private cache access.', '',
              '## Original confirmatory comparison', '',
@@ -162,13 +250,50 @@ def reproduce(out):
               f'Saved {example["saving_seconds"]:.4f} s ({100*example["saving_fraction"]:.1f}%); random EM {100*example["random"]["accuracy"]:.2f}%.',
               f'Gain {100*example["random"]["gain"]:.2f} pp; pointwise 95% {np.array(example["pointwise_95"])*100}.',
               f'Calibration gain {100*fixed["calibration"]["random"]["gain"]:.2f} pp; not selected or confirmatory.', '']
+    timing = prefill_review['same_decisions']
+    low, high = np.array(timing['seconds_saved_per_query_paired_95_ci'])*1000
+    prefill = prefill_review['assessment_prefill']
+    lines += ['## Separate prefill timing export (assessment)', '',
+              f"Same-decision saving {1000*timing['seconds_saved_per_query']:.2f} ms/query [{low:.2f}, {high:.2f}].",
+              f"Prefill EM {100*prefill['exact_match']:.2f}%; matched random "
+              f"{100*prefill['cost_matched_random_direct']['exact_match']:.2f}%.",
+              prefill_review['scope'], '']
+    lines += ['## Assessment headroom at the archived adaptive budget', '',
+              f"Budget: {headpoint['budget']:.6f} warm s/query.", '',
+              '| Free signal | EM (%) | Recovered headroom (%) |', '|---|---:|---:|']
+    for name in ('random', 'small', 'strong', 'disagreement', 'rescue', 'full'):
+        lines.append(f"| {name} | {100*headpoint['accuracy'][name]:.2f} | {100*headpoint['share_of_full_gain'][name]:.2f} |")
+    lines += ['', '| Matched-cost decomposition | Contribution (pp) |', '|---|---:|']
+    for term, value in adaptive['terms'].items():
+        lines.append(f'| {term} | {100*value:+.3f} |')
+    lines += ['', '## Factorized holdback at the midpoint budget', '',
+              '| Architecture | Method | s/query | Gain (pp) | Pointwise 95% (pp) |', '|---|---|---:|---:|---|']
+    for arch, data in factorized['architecture'].items():
+        for method, points in data['budget'].items():
+            pt = next(row for row in points if row['budget_fraction'] == .5)
+            lo, hi = np.array(pt['random_pointwise_95'])*100
+            lines.append(f"| {arch} | {method} | {pt['mean_seconds']:.4f} | {100*pt['gain_vs_random']:+.2f} | [{lo:+.2f}, {hi:+.2f}] |")
+    lo, hi = np.array(transfer['primary']['paired_95'])*100
+    lines += ['', '## Cross-prompt, equal 85 strong calls', '',
+              f"Primary gain {100*transfer['primary']['estimate']:+.2f} pp [{lo:+.2f}, {hi:+.2f}].", '',
+              '| Policy | EM (%) | Warm s/query |', '|---|---:|---:|']
+    for policy, pt in transfer['fixed_allocation'].items():
+        lines.append(f"| {policy} | {100*pt['em']['estimate']:.2f} | {pt['mean_seconds']['estimate']:.4f} |")
+    for policy, pt in transfer['cost_matched'].items():
+        budget = transfer['fixed_allocation']['rescue_informed']['mean_seconds']['estimate']
+        lines.append(f"| {policy}, matched cost | {100*pt['em']['estimate']:.2f} | {budget:.4f} |")
+    lines += ['', '| From A / to B | ' + ' | '.join(transfer['transitions']['states']) + ' |',
+              '|---|---:|---:|---:|---:|']
+    for state, counts in zip(transfer['transitions']['states'], transfer['transitions']['counts'], strict=True):
+        lines.append('| ' + state + ' | ' + ' | '.join(map(str, counts)) + ' |')
     (out/'tables.md').write_text('\n'.join(lines))
     inputs = {f'results/{name}.json': hashlib.sha256((REPO/'results'/f'{name}.json').read_bytes()).hexdigest()
               for name in ['qwen15_confirmatory','qwen15_exploratory_mixture','benefit_development',
-                           'pregeneration_audit','pregeneration_diagnostics']}
+                           'pregeneration_audit','pregeneration_diagnostics','prefill_timing_review','information_headroom/analysis',
+                           'factorized_advantage/analysis','cross_prompt/analysis']}
     (out/'provenance.json').write_text(json.dumps(dict(inputs=inputs, new_model_calls=0,
         fitting=False, thresholds_modified=False, intervals='Copied from saved evaluations'), indent=2)+'\n')
-    print(f'Wrote tables and three paper figure pairs to {out}; saved evaluations unchanged.')
+    print(f'Wrote tables and paper figures to {out}; saved evaluations unchanged.')
     return out
 
 
