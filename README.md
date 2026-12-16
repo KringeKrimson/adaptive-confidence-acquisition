@@ -18,6 +18,10 @@ We study small-to-strong routing on closed-book TriviaQA with Qwen2.5-1.5B-Instr
 - **Development diagnostics.** At 0.587 warm seconds/query, free small-model correctness information recovered 16.0% of the gain available to a full hindsight oracle. Knowing which queries the strong model could rescue recovered 96.9%. The tested predictors did not reliably improve accuracy at matched cost.
 - **Privileged cross-prompt diagnostic.** Under one prespecified instruction paraphrase, 83 of 85 rescues persisted. Given original-prompt outcomes, the rescue-informed policy gained 17.20 percentage points over the error-informed control at equal strong-model calls (paired 95% interval 15.30 to 18.94). This measures persistence for the tested paraphrase on the development cohort.
 
+## Related Concurrent Work
+
+Sushobhan Rai's individual MATH4995 capstone investigates the statistical stability and generalization of Internal Confidence across readout choices and models. This COMP4901B team project evaluates cost-aware model routing. Both draw on Chen et al.'s paper and reference implementation, use TriviaQA, and compare weighted aggregation of Yes/No readouts with an unweighted mean and the final-layer, final-token readout. The capstone's stability results and this project's routing results and figures come from their respective evaluations. [MATH4995 repository](https://github.com/KringeKrimson/MATH4995-query-level-uncertainty)
+
 ## Reproduce the paper from saved aggregates
 
 ```bash

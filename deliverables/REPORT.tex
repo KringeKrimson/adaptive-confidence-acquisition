@@ -165,6 +165,8 @@ Selective IC did not provide the prespecified gain over cost-matched probe-only 
 \begin{samepage}
 \section*{Acknowledgments and Author Contributions}
 We thank the COMP4901B teaching team for the course and acknowledge the authors of TriviaQA, Qwen and the Internal Confidence reference implementation. Sushobhan Rai developed the adaptive-IC evaluation pipeline, led the confirmatory and follow-up analyses, and prepared the research artifacts. Noah Breidung developed the budget-constrained oracle comparison, collected the prefill timings and produced the presentation video. AI assistance supported implementation, validation, editing and typesetting.\par
+
+\textbf{Related concurrent work.} Sushobhan Rai's individual \href{https://github.com/KringeKrimson/MATH4995-query-level-uncertainty}{MATH4995 capstone} studies the statistical stability and generalization of Internal Confidence across readout choices and models. This COMP4901B team project studies cost-aware model routing. Both draw on Chen et al.'s paper and reference implementation, use TriviaQA, and compare weighted aggregation of Yes/No readouts with an unweighted mean and the final-layer, final-token readout. The reported results and figures come from the respective evaluations.\par
 \end{samepage}
 
 \end{document}
